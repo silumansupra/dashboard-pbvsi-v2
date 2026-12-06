@@ -173,6 +173,31 @@ class SertifikatPublikController extends Controller
             ->where('show_sertifikat_publik', true)
             ->firstOrFail();
 
+        $timList = SertifikatTerbit::where('edisi_id', $edisi->id)
+            ->where('status_aktif', true)
+            ->whereNotNull('asal_instansi_tim')
+            ->where('asal_instansi_tim', '!=', '')
+            ->whereIn('penerima_tipe', ['PEMAIN', 'PELATIH', 'OFFICIAL', 'TIM'])
+            ->select('asal_instansi_tim', 'equipe')
+            ->distinct()
+            ->orderBy('equipe')
+            ->orderBy('asal_instansi_tim')
+            ->get()
+            ->map(fn ($t) => [
+                'nama_tim' => $t->asal_instansi_tim,
+                'equipe' => $t->equipe,
+                'label' => trim(($t->equipe ? $t->equipe . ' - ' : '') . $t->asal_instansi_tim),
+            ])
+            ->values();
+
+        $tipeList = SertifikatTerbit::where('edisi_id', $edisi->id)
+            ->where('status_aktif', true)
+            ->select('penerima_tipe')
+            ->distinct()
+            ->orderBy('penerima_tipe')
+            ->pluck('penerima_tipe')
+            ->values();
+
         $query = SertifikatTerbit::where('edisi_id', $edisi->id)
             ->where('status_aktif', true);
 
@@ -182,18 +207,24 @@ class SertifikatPublikController extends Controller
         if ($request->filled('tim')) {
             $query->where('asal_instansi_tim', $request->tim);
         }
+        if ($request->filled('equipe')) {
+            $query->where('equipe', strtoupper($request->equipe));
+        }
         if ($request->filled('q')) {
             $search = trim($request->q);
             $query->where(function ($sub) use ($search) {
                 $sub->where('nama_penerima', 'like', "%{$search}%")
                     ->orWhere('asal_instansi_tim', 'like', "%{$search}%")
+                    ->orWhere('jabatan_peran', 'like', "%{$search}%")
                     ->orWhere('nomor_sertifikat', 'like', "%{$search}%");
             });
         }
 
-        $items = $query->orderBy('asal_instansi_tim')
+        $perPage = min(200, max(10, (int) $request->get('per_page', 50)));
+        $items = $query->orderBy('penerima_tipe')
+            ->orderBy('asal_instansi_tim')
             ->orderBy('nama_penerima')
-            ->paginate(30);
+            ->paginate($perPage);
 
         $data = collect($items->items())->map(fn ($s) => [
             'uuid' => $s->uuid_verifikasi,
@@ -216,7 +247,11 @@ class SertifikatPublikController extends Controller
                 'slug' => $edisi->slug_edisi,
                 'nama_edisi' => $edisi->nama_edisi,
                 'tahun' => $edisi->tahun,
+                'kota' => $edisi->kota_tuan_rumah,
+                'logo_url' => $edisi->logo_sertifikat_path ? asset($edisi->logo_sertifikat_path) : asset('assets/sertifikat/logo/logo-pbvsi.png'),
             ],
+            'tim_list' => $timList,
+            'tipe_list' => $tipeList,
             'meta' => [
                 'current_page' => $items->currentPage(),
                 'last_page' => $items->lastPage(),
