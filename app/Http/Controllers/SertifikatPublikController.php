@@ -18,7 +18,11 @@ class SertifikatPublikController extends Controller
 
         $edisis = Edisi::with('turnamen')
             ->where('show_sertifikat_publik', true)
-            ->withCount(['sertifikatTerbit' => fn ($query) => $query->where('status_aktif', true)])
+            ->withCount(['sertifikatTerbit' => fn ($query) => $query->where('status_aktif', true)
+                ->where(function ($q) {
+                    $q->whereNull('peserta_tim_id')
+                      ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+                })])
             ->when($q !== '', fn ($query) => $query->where('nama_edisi', 'like', "%{$q}%"))
             ->when($tahun, fn ($query) => $query->where('tahun', $tahun))
             ->orderByDesc('tahun')
@@ -44,6 +48,10 @@ class SertifikatPublikController extends Controller
 
         $timList = SertifikatTerbit::where('edisi_id', $edisi->id)
             ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            })
             ->whereNotNull('asal_instansi_tim')
             ->where('asal_instansi_tim', '!=', '')
             ->select('asal_instansi_tim', 'equipe')
@@ -53,13 +61,21 @@ class SertifikatPublikController extends Controller
 
         $tipeList = SertifikatTerbit::where('edisi_id', $edisi->id)
             ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            })
             ->select('penerima_tipe')
             ->distinct()
             ->orderBy('penerima_tipe')
             ->pluck('penerima_tipe');
 
         $query = SertifikatTerbit::where('edisi_id', $edisi->id)
-            ->where('status_aktif', true);
+            ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            });
 
         if ($request->filled('tim')) {
             $query->where('asal_instansi_tim', $request->tim);
@@ -148,7 +164,11 @@ class SertifikatPublikController extends Controller
     {
         $edisis = Edisi::with('turnamen')
             ->where('show_sertifikat_publik', true)
-            ->withCount(['sertifikatTerbit' => fn ($q) => $q->where('status_aktif', true)])
+            ->withCount(['sertifikatTerbit' => fn ($q) => $q->where('status_aktif', true)
+                ->where(function ($sub) {
+                    $sub->whereNull('peserta_tim_id')
+                        ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+                })])
             ->orderByDesc('tahun')
             ->orderByDesc('id')
             ->get()
@@ -175,6 +195,10 @@ class SertifikatPublikController extends Controller
 
         $timList = SertifikatTerbit::where('edisi_id', $edisi->id)
             ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            })
             ->whereNotNull('asal_instansi_tim')
             ->where('asal_instansi_tim', '!=', '')
             ->whereIn('penerima_tipe', ['PEMAIN', 'PELATIH', 'OFFICIAL', 'TIM'])
@@ -192,6 +216,10 @@ class SertifikatPublikController extends Controller
 
         $tipeList = SertifikatTerbit::where('edisi_id', $edisi->id)
             ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            })
             ->select('penerima_tipe')
             ->distinct()
             ->orderBy('penerima_tipe')
@@ -199,7 +227,11 @@ class SertifikatPublikController extends Controller
             ->values();
 
         $query = SertifikatTerbit::where('edisi_id', $edisi->id)
-            ->where('status_aktif', true);
+            ->where('status_aktif', true)
+            ->where(function ($q) {
+                $q->whereNull('peserta_tim_id')
+                  ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
+            });
 
         if ($request->filled('tipe')) {
             $query->where('penerima_tipe', strtoupper($request->tipe));

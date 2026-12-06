@@ -257,6 +257,7 @@ Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth'
     Route::get('/generate', [SertifikatAdminController::class, 'create'])->name('generate');
     Route::post('/generate', [SertifikatAdminController::class, 'storeGenerate'])->name('generate.store');
     Route::post('/bulk-template', [SertifikatAdminController::class, 'bulkUpdateTemplate'])->name('bulk_template');
+    Route::post('/bulk-team-status', [SertifikatAdminController::class, 'bulkTeamStatus'])->name('bulk_team_status');
     Route::put('/{id}', [SertifikatAdminController::class, 'update'])->name('update');
     Route::post('/{id}/toggle', [SertifikatAdminController::class, 'toggleStatus'])->name('toggle');
     Route::delete('/{id}', [SertifikatAdminController::class, 'destroy'])->name('destroy');

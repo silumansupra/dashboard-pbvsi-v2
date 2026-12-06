@@ -41,6 +41,12 @@ class SertifikatAdminController extends Controller
         $sertifikats = $query->orderByDesc('id')->paginate(25)->withQueryString();
         $edisis = Edisi::with('turnamen')->orderByDesc('tahun')->orderBy('nama_edisi')->get();
         $templates = SertifikatTemplate::where('is_active', true)->orderBy('nama_template')->get();
+        $timList = SertifikatTerbit::select('edisi_id', 'asal_instansi_tim', 'equipe', 'peserta_tim_id')
+            ->whereNotNull('asal_instansi_tim')
+            ->where('asal_instansi_tim', '!=', '')
+            ->distinct()
+            ->orderBy('asal_instansi_tim')
+            ->get();
 
         $stats = [
             'total' => SertifikatTerbit::count(),
@@ -50,13 +56,19 @@ class SertifikatAdminController extends Controller
             'official_panitia' => SertifikatTerbit::whereIn('penerima_tipe', ['OFFICIAL', 'PANITIA', 'LAINNYA'])->count(),
         ];
 
-        return view('sertifikat.admin.index', compact('sertifikats', 'edisis', 'templates', 'stats'));
+        return view('sertifikat.admin.index', compact('sertifikats', 'edisis', 'templates', 'stats', 'timList'));
     }
 
     public function create(Request $request)
     {
         $edisis = Edisi::with('turnamen')->orderByDesc('tahun')->orderBy('nama_edisi')->get();
         $templates = SertifikatTemplate::where('is_active', true)->orderBy('nama_template')->get();
+        $timList = SertifikatTerbit::select('edisi_id', 'asal_instansi_tim', 'equipe', 'peserta_tim_id')
+            ->whereNotNull('asal_instansi_tim')
+            ->where('asal_instansi_tim', '!=', '')
+            ->distinct()
+            ->orderBy('asal_instansi_tim')
+            ->get();
         $wasits = Wasit::with('user')->where('status_aktif', true)->get();
         $pelatihs = Pelatih::with('user')->where('status_aktif', true)->get();
         $officials = Official::where('status_aktif', true)->orderBy('nama_lengkap')->get();
@@ -317,6 +329,34 @@ class SertifikatAdminController extends Controller
         $updated = $query->update(['template_id' => $request->target_template_id]);
 
         return back()->with('success', "Berhasil mengubah template pada {$updated} sertifikat.");
+    }
+
+    public function bulkTeamStatus(Request $request)
+    {
+        $request->validate([
+            'edisi_id' => 'required|exists:trn_edisi,id',
+            'asal_instansi_tim' => 'required|string|max:200',
+            'equipe' => 'nullable|string|max:20',
+            'status_aktif' => 'required|in:0,1',
+        ]);
+
+        $active = $request->status_aktif === '1';
+
+        $certQuery = SertifikatTerbit::where('edisi_id', $request->edisi_id)
+            ->where('asal_instansi_tim', $request->asal_instansi_tim);
+        if ($request->filled('equipe')) {
+            $certQuery->where('equipe', strtoupper($request->equipe));
+        }
+
+        $timIds = (clone $certQuery)->whereNotNull('peserta_tim_id')->pluck('peserta_tim_id')->unique()->toArray();
+        $updatedCerts = $certQuery->update(['status_aktif' => $active]);
+
+        if (!empty($timIds)) {
+            \App\Models\PesertaTim::whereIn('id', $timIds)->update(['is_active' => $active]);
+        }
+
+        $label = $active ? 'diaktifkan' : 'dinonaktifkan';
+        return back()->with('success', "Tim {$request->asal_instansi_tim} berhasil {$label} ({$updatedCerts} sertifikat).");
     }
 
     public function destroy(int $id)

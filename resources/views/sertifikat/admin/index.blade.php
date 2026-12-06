@@ -56,6 +56,9 @@
         <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#bulkTemplateModal">
             <i class="fa-solid fa-layer-group me-1"></i> Ubah Template Massal
         </button>
+        <button type="button" class="btn btn-outline-warning text-dark" data-bs-toggle="modal" data-bs-target="#bulkTeamStatusModal">
+            <i class="fa-solid fa-ban me-1"></i> Nonaktifkan / Aktifkan Tim
+        </button>
         <a href="{{ route('sertifikat.admin.templates') }}" class="btn btn-outline-primary">
             <i class="fa-solid fa-palette me-1"></i> Kelola Template
         </a>
@@ -233,6 +236,56 @@
 @endsection
 
 @push('modals')
+    <div class="modal fade" id="bulkTeamStatusModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="{{ route('sertifikat.admin.bulk_team_status') }}" class="modal-content">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-ban me-1 text-danger"></i> Nonaktifkan / Aktifkan Tim</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Turnamen / Edisi <span class="text-danger">*</span></label>
+                        <select name="edisi_id" class="form-select" required>
+                            @foreach($edisis as $ed)
+                                <option value="{{ $ed->id }}" @selected(request('edisi_id') == $ed->id)>{{ $ed->nama_edisi }} ({{ $ed->tahun }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-8">
+                        <label class="form-label small fw-semibold">Nama Tim <span class="text-danger">*</span></label>
+                        <input type="text" name="asal_instansi_tim" list="timSuggestions" class="form-control" placeholder="Contoh: AIRU MIMIKA" required>
+                        <datalist id="timSuggestions">
+                            @foreach($timList->pluck('asal_instansi_tim')->unique() as $tName)
+                                <option value="{{ $tName }}">
+                            @endforeach
+                        </datalist>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Kategori (Opsional)</label>
+                        <select name="equipe" class="form-select">
+                            <option value="">Semua</option>
+                            <option value="PA">PA (Putra)</option>
+                            <option value="PI">PI (Putri)</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Aksi <span class="text-danger">*</span></label>
+                        <select name="status_aktif" class="form-select" required>
+                            <option value="0">Nonaktifkan (Sembunyikan dari Web &amp; Sertifikat)</option>
+                            <option value="1">Aktifkan Kembali</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Terapkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="modal fade" id="bulkTemplateModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form method="POST" action="{{ route('sertifikat.admin.bulk_template') }}" class="modal-content">
