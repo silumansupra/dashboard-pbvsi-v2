@@ -92,15 +92,19 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body row g-3">
-                <div class="col-md-6">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Kode Template</label>
+                    <input type="text" name="kode_template" value="{{ $tpl->kode_template }}" class="form-control" required>
+                </div>
+                <div class="col-md-5">
                     <label class="form-label small fw-semibold">Nama Template</label>
                     <input type="text" name="nama_template" value="{{ $tpl->nama_template }}" class="form-control" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small fw-semibold">Tipe</label>
                     <input type="text" name="tipe_sertifikat" value="{{ $tpl->tipe_sertifikat }}" class="form-control" required>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small fw-semibold">Orientasi</label>
                     <select name="orientasi" class="form-select">
                         <option value="L" @selected($tpl->orientasi === 'L')>Landscape (L)</option>

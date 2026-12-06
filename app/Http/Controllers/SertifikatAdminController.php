@@ -422,6 +422,7 @@ class SertifikatAdminController extends Controller
     {
         $tpl = SertifikatTemplate::findOrFail($id);
         $request->validate([
+            'kode_template' => 'nullable|string|max:50|unique:sertifikat_template,kode_template,' . $tpl->id,
             'nama_template' => 'required|string|max:150',
             'tipe_sertifikat' => 'required|string|max:50',
             'blade_view' => 'required|string|max:150',
@@ -434,6 +435,7 @@ class SertifikatAdminController extends Controller
         $ttdKanan = $this->handleUpload($request, 'ttd_kanan_file', 'assets/sertifikat/images');
 
         $tpl->update([
+            'kode_template' => $request->filled('kode_template') ? strtoupper(trim($request->kode_template)) : $tpl->kode_template,
             'nama_template' => $request->nama_template,
             'tipe_sertifikat' => $request->tipe_sertifikat,
             'edisi_id' => $request->edisi_id ?: null,
@@ -458,14 +460,20 @@ class SertifikatAdminController extends Controller
     {
         $source = SertifikatTemplate::findOrFail($id);
         $copy = $source->replicate();
-        $baseCode = $source->kode_template . '_COPY';
+
+        $rootCode = preg_replace('/_COPY(_\d+)?$/', '', $source->kode_template);
+        $baseCode = $rootCode . '_COPY';
         $code = $baseCode;
-        $i = 1;
+        $i = 2;
         while (SertifikatTemplate::where('kode_template', $code)->exists()) {
             $code = $baseCode . '_' . $i++;
         }
+
+        $rootName = preg_replace('/\s*\(Salinan(\s+\d+)?\)$/', '', $source->nama_template);
+        $suffixName = $code === $baseCode ? ' (Salinan)' : ' (Salinan ' . ($i - 1) . ')';
+
         $copy->kode_template = $code;
-        $copy->nama_template = $source->nama_template . ' (Salinan)';
+        $copy->nama_template = $rootName . $suffixName;
         $copy->save();
 
         return redirect()->route('sertifikat.admin.templates.editor', $copy->id)
