@@ -12,6 +12,8 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\ProfileCompletionController;
 use App\Http\Controllers\KycVerificationController;
 use App\Http\Controllers\MenuManagerController;
+use App\Http\Controllers\SertifikatAdminController;
+use App\Http\Controllers\SertifikatPublikController;
 
 // Auth Routes (Login, Logout, & Lupa/Reset Password)
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -246,3 +248,39 @@ Route::redirect('/pemain', '/personel/pemain');
 Route::redirect('/pelatih', '/personel/pelatih');
 Route::redirect('/wasit', '/personel/wasit');
 Route::redirect('/official', '/personel/official');
+
+// =========================================================================
+// MODUL SERTIFIKAT PBVSI (ADMIN, DIREKTORI PUBLIK, VALIDASI QR, & API WP)
+// =========================================================================
+Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::get('/', [SertifikatAdminController::class, 'index'])->name('index');
+    Route::get('/generate', [SertifikatAdminController::class, 'create'])->name('generate');
+    Route::post('/generate', [SertifikatAdminController::class, 'storeGenerate'])->name('generate.store');
+    Route::put('/{id}', [SertifikatAdminController::class, 'update'])->name('update');
+    Route::post('/{id}/toggle', [SertifikatAdminController::class, 'toggleStatus'])->name('toggle');
+    Route::delete('/{id}', [SertifikatAdminController::class, 'destroy'])->name('destroy');
+    Route::get('/{id}/pdf', [SertifikatAdminController::class, 'previewPdf'])->name('pdf');
+
+    Route::get('/templates/list', [SertifikatAdminController::class, 'templates'])->name('templates');
+    Route::post('/templates', [SertifikatAdminController::class, 'storeTemplate'])->name('templates.store');
+    Route::put('/templates/{id}', [SertifikatAdminController::class, 'updateTemplate'])->name('templates.update');
+    Route::get('/templates/{id}/editor', [SertifikatAdminController::class, 'editor'])->name('templates.editor');
+    Route::post('/templates/{id}/editor', [SertifikatAdminController::class, 'saveLayout'])->name('templates.save_layout');
+    Route::get('/templates/{id}/preview-pdf', [SertifikatAdminController::class, 'previewTemplatePdf'])->name('templates.preview_pdf');
+    Route::post('/templates/upload-asset', [SertifikatAdminController::class, 'uploadAsset'])->name('templates.upload_asset');
+    Route::post('/edisi/{edisiId}/toggle-publik', [SertifikatAdminController::class, 'toggleEdisiPublik'])->name('edisi.toggle');
+});
+
+// Halaman Publik & Validasi QR (Kompatibel dengan URL sertifikat.pbvsi.or.id)
+Route::get('/sertifikat', [SertifikatPublikController::class, 'index'])->name('sertifikat.publik.index');
+Route::get('/sertifikat/download/{token}', [SertifikatPublikController::class, 'download'])->name('sertifikat.publik.download');
+Route::get('/sertifikat/{slug}', [SertifikatPublikController::class, 'show'])->name('sertifikat.publik.show');
+
+Route::get('/validasi', [SertifikatPublikController::class, 'validasi'])->name('sertifikat.validasi');
+Route::get('/validasi/{uuid}', [SertifikatPublikController::class, 'validasi'])->name('sertifikat.validasi.uuid');
+
+// REST API Publik untuk integrasi WordPress pbvsi.or.id
+Route::prefix('api/public/sertifikat')->group(function () {
+    Route::get('/edisi', [SertifikatPublikController::class, 'apiEdisi']);
+    Route::get('/edisi/{slug}', [SertifikatPublikController::class, 'apiSertifikat']);
+});

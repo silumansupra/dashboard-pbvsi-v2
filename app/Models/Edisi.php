@@ -22,7 +22,16 @@ class Edisi extends Model
         'max_tanggal_lahir',
         'max_kuota_pemain',
         'status_edisi',
+        'show_sertifikat_publik',
+        'logo_sertifikat_path',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'show_sertifikat_publik' => 'boolean',
+        ];
+    }
 
     public function turnamen()
     {
@@ -37,5 +46,15 @@ class Edisi extends Model
     public function jadwalPertandingan()
     {
         return $this->hasMany(Jadwal::class, 'edisi_id');
+    }
+
+    public function sertifikatTemplates()
+    {
+        return $this->hasMany(SertifikatTemplate::class, 'edisi_id');
+    }
+
+    public function sertifikatTerbit()
+    {
+        return $this->hasMany(SertifikatTerbit::class, 'edisi_id');
     }
 }
