@@ -411,7 +411,7 @@ class ImportKejurnasU192026 extends Command
 
                     $jabatanLabel = $jabatan === 'HEAD_COACH' ? 'Pelatih Kepala' : 'Asisten Pelatih';
                     $this->upsertCert([
-                        'template_id' => $tplPelatih->id,
+                        'template_id' => $template->id,
                         'penerima_tipe' => 'PELATIH',
                         'penerima_id' => $officialTim->id,
                         'edisi_id' => $edisi->id,
@@ -420,7 +420,7 @@ class ImportKejurnasU192026 extends Command
                         'asal_instansi_tim' => $pesertaTim->nama_tim,
                         'equipe' => $gender,
                         'jabatan_peran' => $jabatanLabel,
-                        'predikat' => $juaraPredikat,
+                        'predikat' => strtoupper($jabatanLabel) . ' - ' . $juaraPredikat,
                         'tanggal_terbit' => '2026-11-29',
                     ]);
                     $stats['cert_upsert']++;
@@ -435,7 +435,7 @@ class ImportKejurnasU192026 extends Command
                 $matchedWasit = $matchedUser ? Wasit::where('user_id', $matchedUser->id)->first() : null;
 
                 $this->upsertCert([
-                    'template_id' => $tplWasit->id,
+                    'template_id' => $template->id,
                     'penerima_tipe' => 'WASIT',
                     'penerima_id' => $matchedWasit?->id,
                     'user_id' => $matchedUser?->id,

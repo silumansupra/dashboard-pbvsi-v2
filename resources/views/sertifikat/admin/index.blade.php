@@ -49,10 +49,13 @@
         <h3 class="fw-bold mb-1">Direktori & Penerbitan Sertifikat PBVSI</h3>
         <p class="text-muted small mb-0">Kelola sertifikat Pemain, Pelatih, Wasit, Official, Panitia, dan event resmi PBVSI.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('sertifikat.publik.index') }}" target="_blank" class="btn btn-outline-secondary">
             <i class="fa-solid fa-globe me-1"></i> Halaman Publik
         </a>
+        <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#bulkTemplateModal">
+            <i class="fa-solid fa-layer-group me-1"></i> Ubah Template Massal
+        </button>
         <a href="{{ route('sertifikat.admin.templates') }}" class="btn btn-outline-primary">
             <i class="fa-solid fa-palette me-1"></i> Kelola Template
         </a>
@@ -230,6 +233,50 @@
 @endsection
 
 @push('modals')
+    <div class="modal fade" id="bulkTemplateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="{{ route('sertifikat.admin.bulk_template') }}" class="modal-content">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-layer-group me-1"></i> Ubah Template Massal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Filter Turnamen / Edisi</label>
+                        <select name="edisi_id" class="form-select">
+                            <option value="">-- Semua Edisi --</option>
+                            @foreach($edisis as $ed)
+                                <option value="{{ $ed->id }}" @selected(request('edisi_id') == $ed->id)>{{ $ed->nama_edisi }} ({{ $ed->tahun }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Filter Kategori Penerima</label>
+                        <select name="penerima_tipe" class="form-select">
+                            <option value="">-- Semua Kategori --</option>
+                            @foreach(['PEMAIN', 'PELATIH', 'WASIT', 'OFFICIAL', 'PANITIA', 'TIM', 'LAINNYA'] as $t)
+                                <option value="{{ $t }}" @selected(request('penerima_tipe') === $t)>{{ $t }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Target Template Baru <span class="text-danger">*</span></label>
+                        <select name="target_template_id" class="form-select" required>
+                            @foreach($templates as $tpl)
+                                <option value="{{ $tpl->id }}">[{{ $tpl->kode_template }}] {{ $tpl->nama_template }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Terapkan ke Semua</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @foreach($sertifikats as $item)
         <div class="modal fade" id="editModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">

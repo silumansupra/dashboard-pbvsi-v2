@@ -294,6 +294,31 @@ class SertifikatAdminController extends Controller
         return back()->with('success', 'Status sertifikat diperbarui.');
     }
 
+    public function bulkUpdateTemplate(Request $request)
+    {
+        $request->validate([
+            'target_template_id' => 'required|exists:sertifikat_template,id',
+            'edisi_id' => 'nullable|exists:trn_edisi,id',
+            'penerima_tipe' => 'nullable|string|max:50',
+        ]);
+
+        if (!$request->filled('edisi_id') && !$request->filled('penerima_tipe')) {
+            return back()->with('error', 'Pilih minimal Edisi Turnamen atau Kategori Penerima untuk ubah template massal.');
+        }
+
+        $query = SertifikatTerbit::query();
+        if ($request->filled('edisi_id')) {
+            $query->where('edisi_id', $request->edisi_id);
+        }
+        if ($request->filled('penerima_tipe')) {
+            $query->where('penerima_tipe', strtoupper($request->penerima_tipe));
+        }
+
+        $updated = $query->update(['template_id' => $request->target_template_id]);
+
+        return back()->with('success', "Berhasil mengubah template pada {$updated} sertifikat.");
+    }
+
     public function destroy(int $id)
     {
         SertifikatTerbit::findOrFail($id)->delete();
