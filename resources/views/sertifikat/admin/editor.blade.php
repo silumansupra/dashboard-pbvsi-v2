@@ -156,6 +156,9 @@
                     <button type="button" class="btn btn-sm btn-outline-primary text-start" @click="addText('Tim / Instansi', '@{{asal_instansi_tim}}', 14, 'bold')">
                         <i class="fa-solid fa-users me-1"></i> + Tim / Instansi
                     </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary text-start" @click="addText('Equipe (PA/PI)', '@{{equipe}}', 14, 'bold')">
+                        <i class="fa-solid fa-venus-mars me-1"></i> + Equipe (PA / PI)
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-primary text-start" @click="addText('Jabatan / Peran', '@{{jabatan_peran}}', 13, 'normal')">
                         <i class="fa-solid fa-user-tag me-1"></i> + Jabatan / Peran
                     </button>
@@ -247,7 +250,7 @@
                                     <label class="form-label small fw-semibold mb-1">Teks / Variabel</label>
                                     <textarea rows="2" class="form-control form-control-sm font-monospace" x-model="selectedEl.content"></textarea>
                                     <small class="text-muted" style="font-size: 10px;">
-                                        Variabel: @{{nama_penerima}}, @{{predikat}}, @{{asal_instansi_tim}}, @{{jabatan_peran}}, @{{nomor_sertifikat}}, @{{tanggal_terbit}}
+                                        Variabel: @{{nama_penerima}}, @{{predikat}}, @{{asal_instansi_tim}}, @{{equipe}}, @{{jabatan_peran}}, @{{nomor_sertifikat}}, @{{tanggal_terbit}}
                                     </small>
                                 </div>
                             </template>
