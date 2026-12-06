@@ -213,61 +213,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Edit Modal -->
-                    <div class="modal fade" id="editModal{{ $item->id }}" tabindex="-1">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('sertifikat.admin.update', $item->id) }}" class="modal-content">
-                                @csrf @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Edit Sertifikat</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body row g-3">
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Nama Penerima</label>
-                                        <input type="text" name="nama_penerima" value="{{ $item->nama_penerima }}" class="form-control" required>
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Kategori</label>
-                                        <select name="penerima_tipe" class="form-select">
-                                            @foreach(['PEMAIN', 'PELATIH', 'WASIT', 'OFFICIAL', 'PANITIA', 'TIM', 'LAINNYA'] as $t)
-                                                <option value="{{ $t }}" @selected($item->penerima_tipe === $t)>{{ $t }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Jabatan / Peran</label>
-                                        <input type="text" name="jabatan_peran" value="{{ $item->jabatan_peran }}" class="form-control">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Tim / Instansi</label>
-                                        <input type="text" name="asal_instansi_tim" value="{{ $item->asal_instansi_tim }}" class="form-control">
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Provinsi</label>
-                                        <input type="text" name="provinsi_nama" value="{{ $item->provinsi_nama }}" class="form-control">
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Predikat</label>
-                                        <input type="text" name="predikat" value="{{ $item->predikat }}" class="form-control">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Template PDF</label>
-                                        <select name="template_id" class="form-select">
-                                            @foreach($templates as $tpl)
-                                                <option value="{{ $tpl->id }}" @selected($item->template_id == $tpl->id)>{{ $tpl->nama_template }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
                 @empty
                     <tr>
                         <td colspan="8" class="text-center py-5 text-muted">Belum ada data sertifikat.</td>
@@ -283,6 +228,64 @@
     @endif
 </div>
 @endsection
+
+@push('modals')
+    @foreach($sertifikats as $item)
+        <div class="modal fade" id="editModal{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="POST" action="{{ route('sertifikat.admin.update', $item->id) }}" class="modal-content">
+                    @csrf @method('PUT')
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Edit Sertifikat</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Nama Penerima</label>
+                            <input type="text" name="nama_penerima" value="{{ $item->nama_penerima }}" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Kategori</label>
+                            <select name="penerima_tipe" class="form-select">
+                                @foreach(['PEMAIN', 'PELATIH', 'WASIT', 'OFFICIAL', 'PANITIA', 'TIM', 'LAINNYA'] as $t)
+                                    <option value="{{ $t }}" @selected($item->penerima_tipe === $t)>{{ $t }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Jabatan / Peran</label>
+                            <input type="text" name="jabatan_peran" value="{{ $item->jabatan_peran }}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Tim / Instansi</label>
+                            <input type="text" name="asal_instansi_tim" value="{{ $item->asal_instansi_tim }}" class="form-control">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Provinsi</label>
+                            <input type="text" name="provinsi_nama" value="{{ $item->provinsi_nama }}" class="form-control">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Predikat</label>
+                            <input type="text" name="predikat" value="{{ $item->predikat }}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Template PDF</label>
+                            <select name="template_id" class="form-select">
+                                @foreach($templates as $tpl)
+                                    <option value="{{ $tpl->id }}" @selected($item->template_id == $tpl->id)>{{ $tpl->nama_template }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
+@endpush
 
 @push('scripts')
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

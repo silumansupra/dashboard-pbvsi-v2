@@ -68,91 +68,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <div class="modal fade" id="editTpl{{ $tpl->id }}" tabindex="-1">
-                        <div class="modal-dialog modal-lg">
-                            <form method="POST" action="{{ route('sertifikat.admin.templates.update', $tpl->id) }}" enctype="multipart/form-data" class="modal-content">
-                                @csrf @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Edit Template: {{ $tpl->kode_template }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Nama Template</label>
-                                        <input type="text" name="nama_template" value="{{ $tpl->nama_template }}" class="form-control" required>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">Tipe</label>
-                                        <input type="text" name="tipe_sertifikat" value="{{ $tpl->tipe_sertifikat }}" class="form-control" required>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small fw-semibold">Orientasi</label>
-                                        <select name="orientasi" class="form-select">
-                                            <option value="L" @selected($tpl->orientasi === 'L')>Landscape (L)</option>
-                                            <option value="P" @selected($tpl->orientasi === 'P')>Portrait (P)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Blade View</label>
-                                        <select name="blade_view" class="form-select">
-                                            @foreach(['sertifikat.templates.universal' => 'Universal Modern (Semua Peran)', 'sertifikat.templates.u19_2026' => 'Template Kejurnas U-19 2026 (Portrait PDF)', 'sertifikat.templates.u18_2026' => 'Template Kejurnas U-18 2026', 'sertifikat.templates.u19_2025' => 'Template Kejurnas U-19 2025', 'sertifikat.templates.classic' => 'Template Klasik (2022-2025 & LO)'] as $v => $lbl)
-                                                <option value="{{ $v }}" @selected($tpl->blade_view === $v)>{{ $lbl }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Tautkan Edisi (Opsional)</label>
-                                        <select name="edisi_id" class="form-select">
-                                            <option value="">-- Tidak Tertaut Edisi --</option>
-                                            @foreach($edisis as $ed)
-                                                <option value="{{ $ed->id }}" @selected($tpl->edisi_id == $ed->id)>{{ $ed->nama_edisi }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Text Header</label>
-                                        <input type="text" name="text_header" value="{{ $tpl->text_header }}" class="form-control">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Text Subheader</label>
-                                        <input type="text" name="text_subheader" value="{{ $tpl->text_subheader }}" class="form-control">
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Text Deskripsi</label>
-                                        <textarea name="text_description" rows="2" class="form-control">{{ $tpl->text_description }}</textarea>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Text Bawah 1</label>
-                                        <input type="text" name="text_bottom_1" value="{{ $tpl->text_bottom_1 }}" class="form-control">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Text Bawah 2 (Tempat/Tanggal)</label>
-                                        <input type="text" name="text_bottom_2" value="{{ $tpl->text_bottom_2 }}" class="form-control">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Upload Background Baru</label>
-                                        <input type="file" name="background_file" class="form-control form-control-sm">
-                                        <small class="text-muted">{{ $tpl->background_image_path }}</small>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Upload TTD Kiri</label>
-                                        <input type="file" name="ttd_kiri_file" class="form-control form-control-sm">
-                                        <small class="text-muted">{{ $tpl->asset_ttd_kiri }}</small>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Upload TTD Kanan</label>
-                                        <input type="file" name="ttd_kanan_file" class="form-control form-control-sm">
-                                        <small class="text-muted">{{ $tpl->asset_ttd_kanan }}</small>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
                 @endforeach
             </tbody>
         </table>
@@ -160,7 +75,95 @@
 </div>
 
 <!-- Add Template Modal -->
-<div class="modal fade" id="addTemplateModal" tabindex="-1">
+@push('modals')
+@foreach($templates as $tpl)
+<div class="modal fade" id="editTpl{{ $tpl->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="POST" action="{{ route('sertifikat.admin.templates.update', $tpl->id) }}" enctype="multipart/form-data" class="modal-content">
+            @csrf @method('PUT')
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Template: {{ $tpl->kode_template }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Nama Template</label>
+                    <input type="text" name="nama_template" value="{{ $tpl->nama_template }}" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Tipe</label>
+                    <input type="text" name="tipe_sertifikat" value="{{ $tpl->tipe_sertifikat }}" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Orientasi</label>
+                    <select name="orientasi" class="form-select">
+                        <option value="L" @selected($tpl->orientasi === 'L')>Landscape (L)</option>
+                        <option value="P" @selected($tpl->orientasi === 'P')>Portrait (P)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Blade View</label>
+                    <select name="blade_view" class="form-select">
+                        @foreach(['sertifikat.templates.universal' => 'Universal Modern (Semua Peran)', 'sertifikat.templates.u19_2026' => 'Template Kejurnas U-19 2026 (Portrait PDF)', 'sertifikat.templates.u18_2026' => 'Template Kejurnas U-18 2026', 'sertifikat.templates.u19_2025' => 'Template Kejurnas U-19 2025', 'sertifikat.templates.classic' => 'Template Klasik (2022-2025 & LO)'] as $v => $lbl)
+                            <option value="{{ $v }}" @selected($tpl->blade_view === $v)>{{ $lbl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Tautkan Edisi (Opsional)</label>
+                    <select name="edisi_id" class="form-select">
+                        <option value="">-- Tidak Tertaut Edisi --</option>
+                        @foreach($edisis as $ed)
+                            <option value="{{ $ed->id }}" @selected($tpl->edisi_id == $ed->id)>{{ $ed->nama_edisi }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Text Header</label>
+                    <input type="text" name="text_header" value="{{ $tpl->text_header }}" class="form-control">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Text Subheader</label>
+                    <input type="text" name="text_subheader" value="{{ $tpl->text_subheader }}" class="form-control">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Text Deskripsi</label>
+                    <textarea name="text_description" rows="2" class="form-control">{{ $tpl->text_description }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Text Bawah 1</label>
+                    <input type="text" name="text_bottom_1" value="{{ $tpl->text_bottom_1 }}" class="form-control">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Text Bawah 2 (Tempat/Tanggal)</label>
+                    <input type="text" name="text_bottom_2" value="{{ $tpl->text_bottom_2 }}" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Upload Background Baru</label>
+                    <input type="file" name="background_file" class="form-control form-control-sm">
+                    <small class="text-muted">{{ $tpl->background_image_path }}</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Upload TTD Kiri</label>
+                    <input type="file" name="ttd_kiri_file" class="form-control form-control-sm">
+                    <small class="text-muted">{{ $tpl->asset_ttd_kiri }}</small>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Upload TTD Kanan</label>
+                    <input type="file" name="ttd_kanan_file" class="form-control form-control-sm">
+                    <small class="text-muted">{{ $tpl->asset_ttd_kanan }}</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endforeach
+
+<div class="modal fade" id="addTemplateModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <form method="POST" action="{{ route('sertifikat.admin.templates.store') }}" enctype="multipart/form-data" class="modal-content">
             @csrf
@@ -233,10 +236,11 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-primary">Simpan Template</button>
             </div>
         </form>
     </div>
 </div>
+@endpush
 @endsection
