@@ -267,6 +267,7 @@ Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth'
     Route::put('/templates/{id}', [SertifikatAdminController::class, 'updateTemplate'])->name('templates.update');
     Route::get('/templates/{id}/editor', [SertifikatAdminController::class, 'editor'])->name('templates.editor');
     Route::post('/templates/{id}/editor', [SertifikatAdminController::class, 'saveLayout'])->name('templates.save_layout');
+    Route::post('/templates/{id}/duplicate', [SertifikatAdminController::class, 'duplicateTemplate'])->name('templates.duplicate');
     Route::get('/templates/{id}/preview-pdf', [SertifikatAdminController::class, 'previewTemplatePdf'])->name('templates.preview_pdf');
     Route::post('/templates/upload-asset', [SertifikatAdminController::class, 'uploadAsset'])->name('templates.upload_asset');
     Route::post('/edisi/{edisiId}/toggle-publik', [SertifikatAdminController::class, 'toggleEdisiPublik'])->name('edisi.toggle');

@@ -384,7 +384,19 @@ class ImportKejurnasU192026 extends Command
             }
 
             // 4. Input Pelatih & Asisten Semifinalis dari Buletin #10
-            $tplPelatih = SertifikatTemplate::where('kode_template', 'UNIVERSAL_PELATIH')->first() ?: $template;
+            $tplPelatih = SertifikatTemplate::firstOrCreate(
+                ['kode_template' => 'KEJURNAS_U19_2026_PELATIH'],
+                [
+                    'nama_template' => 'Template Kejurnas U-19 Tahun 2026 - Pelatih',
+                    'tipe_sertifikat' => 'KURSUS_PELATIH',
+                    'edisi_id' => $edisi->id,
+                    'blade_view' => $template->blade_view,
+                    'orientasi' => $template->orientasi,
+                    'background_image_path' => $template->background_image_path,
+                    'layout_config' => $template->layout_config,
+                    'is_active' => true,
+                ]
+            );
             foreach ($this->semifinalCoaches as $tKey => $coaches) {
                 $pesertaTim = $teamCache[$tKey] ?? null;
                 if (!$pesertaTim) {
@@ -411,7 +423,7 @@ class ImportKejurnasU192026 extends Command
 
                     $jabatanLabel = $jabatan === 'HEAD_COACH' ? 'Pelatih Kepala' : 'Asisten Pelatih';
                     $this->upsertCert([
-                        'template_id' => $template->id,
+                        'template_id' => $tplPelatih->id,
                         'penerima_tipe' => 'PELATIH',
                         'penerima_id' => $officialTim->id,
                         'edisi_id' => $edisi->id,
@@ -428,14 +440,26 @@ class ImportKejurnasU192026 extends Command
             }
 
             // 5. Input Sertifikat Wasit Semifinal & Final dari Buletin #10
-            $tplWasit = SertifikatTemplate::where('kode_template', 'UNIVERSAL_WASIT')->first() ?: $template;
+            $tplWasit = SertifikatTemplate::firstOrCreate(
+                ['kode_template' => 'KEJURNAS_U19_2026_WASIT'],
+                [
+                    'nama_template' => 'Template Kejurnas U-19 Tahun 2026 - Wasit',
+                    'tipe_sertifikat' => 'KURSUS_WASIT',
+                    'edisi_id' => $edisi->id,
+                    'blade_view' => $template->blade_view,
+                    'orientasi' => $template->orientasi,
+                    'background_image_path' => $template->background_image_path,
+                    'layout_config' => $template->layout_config,
+                    'is_active' => true,
+                ]
+            );
             foreach ($this->semifinalReferees as $refName) {
                 $upperRef = strtoupper(trim($refName));
                 $matchedUser = User::where('name', $upperRef)->first();
                 $matchedWasit = $matchedUser ? Wasit::where('user_id', $matchedUser->id)->first() : null;
 
                 $this->upsertCert([
-                    'template_id' => $template->id,
+                    'template_id' => $tplWasit->id,
                     'penerima_tipe' => 'WASIT',
                     'penerima_id' => $matchedWasit?->id,
                     'user_id' => $matchedUser?->id,

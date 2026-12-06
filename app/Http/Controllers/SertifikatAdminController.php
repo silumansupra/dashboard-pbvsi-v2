@@ -414,6 +414,24 @@ class SertifikatAdminController extends Controller
         return back()->with('success', 'Template sertifikat berhasil diperbarui.');
     }
 
+    public function duplicateTemplate(int $id)
+    {
+        $source = SertifikatTemplate::findOrFail($id);
+        $copy = $source->replicate();
+        $baseCode = $source->kode_template . '_COPY';
+        $code = $baseCode;
+        $i = 1;
+        while (SertifikatTemplate::where('kode_template', $code)->exists()) {
+            $code = $baseCode . '_' . $i++;
+        }
+        $copy->kode_template = $code;
+        $copy->nama_template = $source->nama_template . ' (Salinan)';
+        $copy->save();
+
+        return redirect()->route('sertifikat.admin.templates.editor', $copy->id)
+            ->with('success', "Template berhasil diduplikasi menjadi {$copy->kode_template}. Silakan ganti background/judul lalu simpan.");
+    }
+
     public function toggleEdisiPublik(int $edisiId)
     {
         $edisi = Edisi::findOrFail($edisiId);

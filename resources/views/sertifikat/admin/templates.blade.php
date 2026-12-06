@@ -62,6 +62,12 @@
                                 <a href="{{ route('sertifikat.admin.templates.preview_pdf', $tpl->id) }}" target="_blank" class="btn btn-outline-danger" title="Preview PDF">
                                     <i class="fa-solid fa-file-pdf"></i>
                                 </a>
+                                <form method="POST" action="{{ route('sertifikat.admin.templates.duplicate', $tpl->id) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-success" title="Duplikat Template (Bawa Layout)">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
+                                </form>
                                 <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editTpl{{ $tpl->id }}">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
