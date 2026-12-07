@@ -277,7 +277,9 @@ Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth'
 });
 
 // Halaman Publik & Validasi QR (Kompatibel dengan URL sertifikat.pbvsi.or.id)
+Route::redirect('/public/sertifikat', '/sertifikat');
 Route::get('/sertifikat', [SertifikatPublikController::class, 'index'])->name('sertifikat.publik.index');
+Route::get('/sertifikat/kursus/{id}', [SertifikatPublikController::class, 'showKursus'])->name('sertifikat.publik.kursus.show');
 Route::get('/sertifikat/download/{token}', [SertifikatPublikController::class, 'download'])->name('sertifikat.publik.download');
 Route::get('/sertifikat/{slug}', [SertifikatPublikController::class, 'show'])->name('sertifikat.publik.show');
 
@@ -288,6 +290,9 @@ Route::get('/validasi/{uuid}', [SertifikatPublikController::class, 'validasi'])-
 Route::prefix('api/public/sertifikat')->group(function () {
     Route::get('/edisi', [SertifikatPublikController::class, 'apiEdisi']);
     Route::get('/edisi/{slug}', [SertifikatPublikController::class, 'apiSertifikat']);
+    Route::get('/kursus', [SertifikatPublikController::class, 'apiKursus']);
+    Route::get('/kursus/{id}', [SertifikatPublikController::class, 'apiKursusSertifikat']);
+    Route::get('/cek', [SertifikatPublikController::class, 'apiCek']);
 });
 
 // =========================================================================

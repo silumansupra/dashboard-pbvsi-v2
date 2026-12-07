@@ -48,7 +48,7 @@
                     </tr>
                     <tr>
                         <th class="text-muted small ps-0">Kegiatan / Turnamen</th>
-                        <td>{{ $sertifikat->edisi?->nama_edisi ?: ($sertifikat->template?->nama_template ?? '-') }}</td>
+                        <td>{{ $sertifikat->edisi?->nama_edisi ?: ($sertifikat->kegiatanKursus?->nama_kegiatan ?: ($sertifikat->template?->nama_template ?? '-')) }}</td>
                     </tr>
                     <tr>
                         <th class="text-muted small ps-0">Predikat</th>
@@ -60,11 +60,17 @@
                     </tr>
                 </table>
 
-                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <a href="{{ route('sertifikat.publik.index') }}" class="btn btn-light border btn-sm">Direktori Sertifikat</a>
-                    <a href="{{ route('sertifikat.publik.download', $sertifikat->uuid_verifikasi) }}" target="_blank" class="btn btn-danger">
-                        <i class="fa-solid fa-file-pdf me-1"></i> Unduh PDF Sertifikat
-                    </a>
+                    @if(!empty($sertifikat->kegiatan_kursus_id))
+                        <a href="{{ route('sertifikasi.portal') }}" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Login Portal Wasit / Pelatih untuk Unduh PDF
+                        </a>
+                    @else
+                        <a href="{{ route('sertifikat.publik.download', $sertifikat->uuid_verifikasi) }}" target="_blank" class="btn btn-danger">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Unduh PDF Sertifikat
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

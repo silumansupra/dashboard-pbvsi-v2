@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Edisi;
+use App\Models\KursusKegiatan;
+use App\Models\Pelatih;
 use App\Models\SertifikatTerbit;
+use App\Models\Wasit;
 use App\Services\Sertifikat\LegacyCertCrypto;
 use App\Services\Sertifikat\SertifikatPdfService;
 use Illuminate\Http\Request;
@@ -13,17 +16,24 @@ class SertifikatPublikController extends Controller
     public function index(Request $request)
     {
         $isEmbed = $request->boolean('embed');
+        $tab = $request->get('tab', 'kejuaraan');
+        if (!in_array($tab, ['kejuaraan', 'sertifikasi'], true)) {
+            $tab = 'kejuaraan';
+        }
+
         $q = trim((string) $request->get('q', ''));
         $tahun = $request->get('tahun');
+        $bidang = strtoupper(trim((string) $request->get('bidang', '')));
+        $level = trim((string) $request->get('level', ''));
 
         $edisis = Edisi::with('turnamen')
             ->where('show_sertifikat_publik', true)
             ->withCount(['sertifikatTerbit' => fn ($query) => $query->where('status_aktif', true)
-                ->where(function ($q) {
-                    $q->whereNull('peserta_tim_id')
+                ->where(function ($sub) {
+                    $sub->whereNull('peserta_tim_id')
                       ->orWhereHas('pesertaTim', fn ($pt) => $pt->where('is_active', true));
                 })])
-            ->when($q !== '', fn ($query) => $query->where('nama_edisi', 'like', "%{$q}%"))
+            ->when($tab === 'kejuaraan' && $q !== '', fn ($query) => $query->where('nama_edisi', 'like', "%{$q}%"))
             ->when($tahun, fn ($query) => $query->where('tahun', $tahun))
             ->orderByDesc('tahun')
             ->orderByDesc('id')
@@ -35,7 +45,65 @@ class SertifikatPublikController extends Controller
             ->orderByDesc('tahun')
             ->pluck('tahun');
 
-        return view('sertifikat.publik.index', compact('edisis', 'tahunList', 'isEmbed', 'q', 'tahun'));
+        $kursusList = KursusKegiatan::with(['pengprov'])
+            ->withCount(['sertifikats' => fn ($query) => $query->where('status_aktif', true)])
+            ->when($tab === 'sertifikasi' && $q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_kegiatan', 'like', "%{$q}%")
+                        ->orWhere('lokasi_kursus', 'like', "%{$q}%");
+                });
+            })
+            ->when(in_array($bidang, ['WASIT', 'PELATIH'], true), fn ($query) => $query->where('bidang_kursus', $bidang))
+            ->when($level !== '', fn ($query) => $query->where('level_tingkat', $level))
+            ->when($tahun, fn ($query) => $query->whereYear('tanggal_mulai', $tahun))
+            ->orderByDesc('tanggal_mulai')
+            ->orderByDesc('id')
+            ->get();
+
+        $allLevels = array_values(array_unique(array_merge(Wasit::LEVELS, Pelatih::LEVELS)));
+
+        $stats = [
+            'kejuaraan_certs' => SertifikatTerbit::where('status_aktif', true)->whereNotNull('edisi_id')->count(),
+            'wasit_certs' => SertifikatTerbit::where('status_aktif', true)->whereNotNull('kegiatan_kursus_id')->where('penerima_tipe', 'WASIT')->count(),
+            'pelatih_certs' => SertifikatTerbit::where('status_aktif', true)->whereNotNull('kegiatan_kursus_id')->where('penerima_tipe', 'PELATIH')->count(),
+            'total_kegiatan' => $edisis->count() + KursusKegiatan::count(),
+        ];
+
+        return view('sertifikat.publik.index', compact(
+            'edisis',
+            'tahunList',
+            'kursusList',
+            'allLevels',
+            'stats',
+            'isEmbed',
+            'tab',
+            'q',
+            'tahun',
+            'bidang',
+            'level'
+        ));
+    }
+
+    public function showKursus(Request $request, int $id)
+    {
+        $isEmbed = $request->boolean('embed');
+        $kegiatan = KursusKegiatan::with(['pengprov', 'materis'])->findOrFail($id);
+
+        $query = SertifikatTerbit::where('kegiatan_kursus_id', $kegiatan->id)
+            ->where('status_aktif', true);
+
+        if ($request->filled('q')) {
+            $search = trim($request->q);
+            $query->where(function ($sub) use ($search) {
+                $sub->where('nama_penerima', 'like', "%{$search}%")
+                    ->orWhere('asal_instansi_tim', 'like', "%{$search}%")
+                    ->orWhere('nomor_sertifikat', 'like', "%{$search}%");
+            });
+        }
+
+        $sertifikats = $query->orderBy('nama_penerima')->paginate(30)->withQueryString();
+
+        return view('sertifikat.publik.kursus_show', compact('kegiatan', 'sertifikats', 'isEmbed'));
     }
 
     public function show(Request $request, string $slug)
@@ -130,24 +198,30 @@ class SertifikatPublikController extends Controller
     public function validasi(Request $request, ?string $uuid = null)
     {
         $cert = null;
-        $rawParam = $uuid ?: $request->query('id');
+        $rawParam = $uuid ?: ($request->query('id') ?: ($request->query('nomor') ?: $request->query('q')));
 
         if ($uuid) {
-            $cert = SertifikatTerbit::with(['template', 'edisi.turnamen'])
+            $cert = SertifikatTerbit::with(['template', 'edisi.turnamen', 'kegiatanKursus'])
                 ->where('uuid_verifikasi', $uuid)
                 ->first();
         } elseif ($request->filled('id')) {
             $decrypted = LegacyCertCrypto::deurl($request->query('id'));
             if ($decrypted) {
-                $cert = SertifikatTerbit::with(['template', 'edisi.turnamen'])
+                $cert = SertifikatTerbit::with(['template', 'edisi.turnamen', 'kegiatanKursus'])
                     ->where('legacy_id', $decrypted)
                     ->first();
             }
             if (!$cert) {
-                $cert = SertifikatTerbit::with(['template', 'edisi.turnamen'])
+                $cert = SertifikatTerbit::with(['template', 'edisi.turnamen', 'kegiatanKursus'])
                     ->where('uuid_verifikasi', $request->query('id'))
                     ->first();
             }
+        } elseif ($rawParam) {
+            $needle = trim((string) $rawParam);
+            $cert = SertifikatTerbit::with(['template', 'edisi.turnamen', 'kegiatanKursus'])
+                ->where('nomor_sertifikat', $needle)
+                ->orWhere('uuid_verifikasi', $needle)
+                ->first();
         }
 
         return view('sertifikat.publik.validasi', [
@@ -290,6 +364,120 @@ class SertifikatPublikController extends Controller
                 'total' => $items->total(),
             ],
             'data' => $data,
+        ])->header('Access-Control-Allow-Origin', '*');
+    }
+
+    public function apiKursus(Request $request)
+    {
+        $kursus = KursusKegiatan::with('pengprov')
+            ->withCount(['sertifikats' => fn ($q) => $q->where('status_aktif', true)])
+            ->when($request->filled('bidang'), fn ($q) => $q->where('bidang_kursus', strtoupper($request->bidang)))
+            ->when($request->filled('level'), fn ($q) => $q->where('level_tingkat', $request->level))
+            ->orderByDesc('tanggal_mulai')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn ($k) => [
+                'id' => $k->id,
+                'nama_kegiatan' => $k->nama_kegiatan,
+                'bidang' => $k->bidang_kursus,
+                'kategori' => $k->kategori_label,
+                'level' => $k->level_tingkat,
+                'lokasi' => $k->lokasi_kursus,
+                'tanggal' => $k->tanggal_label ?: ($k->tanggal_mulai?->format('d M Y')),
+                'pengprov' => $k->pengprov?->nama_pengprov ?: 'PP. PBVSI',
+                'total_sertifikat' => $k->sertifikats_count,
+                'detail_url' => route('sertifikat.publik.kursus.show', $k->id),
+            ]);
+
+        return response()->json(['status' => 'ok', 'data' => $kursus])
+            ->header('Access-Control-Allow-Origin', '*');
+    }
+
+    public function apiKursusSertifikat(Request $request, int $id)
+    {
+        $kegiatan = KursusKegiatan::with('pengprov')->findOrFail($id);
+
+        $query = SertifikatTerbit::where('kegiatan_kursus_id', $kegiatan->id)
+            ->where('status_aktif', true);
+
+        if ($request->filled('q')) {
+            $search = trim($request->q);
+            $query->where(function ($sub) use ($search) {
+                $sub->where('nama_penerima', 'like', "%{$search}%")
+                    ->orWhere('asal_instansi_tim', 'like', "%{$search}%")
+                    ->orWhere('nomor_sertifikat', 'like', "%{$search}%");
+            });
+        }
+
+        $items = $query->orderBy('nama_penerima')->paginate(min(200, max(10, (int) $request->get('per_page', 50))));
+
+        $data = collect($items->items())->map(fn ($s) => [
+            'uuid' => $s->uuid_verifikasi,
+            'nomor_sertifikat' => $s->nomor_sertifikat,
+            'nama_penerima' => $s->nama_penerima,
+            'penerima_tipe' => $s->penerima_tipe,
+            'jabatan_peran' => $s->jabatan_peran,
+            'asal_instansi' => $s->asal_instansi_tim,
+            'tanggal_terbit' => $s->tanggal_terbit?->format('Y-m-d'),
+            'validasi_url' => route('sertifikat.validasi.uuid', $s->uuid_verifikasi),
+        ]);
+
+        return response()->json([
+            'status' => 'ok',
+            'kegiatan' => [
+                'id' => $kegiatan->id,
+                'nama_kegiatan' => $kegiatan->nama_kegiatan,
+                'bidang' => $kegiatan->bidang_kursus,
+                'kategori' => $kegiatan->kategori_label,
+                'level' => $kegiatan->level_tingkat,
+                'lokasi' => $kegiatan->lokasi_kursus,
+                'tanggal' => $kegiatan->tanggal_label,
+            ],
+            'meta' => [
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+                'total' => $items->total(),
+            ],
+            'data' => $data,
+        ])->header('Access-Control-Allow-Origin', '*');
+    }
+
+    public function apiCek(Request $request)
+    {
+        $needle = trim((string) ($request->query('q') ?: $request->query('nomor') ?: $request->query('uuid')));
+        if ($needle === '') {
+            return response()->json(['status' => 'error', 'message' => 'Parameter q/nomor/uuid wajib diisi.'], 422)
+                ->header('Access-Control-Allow-Origin', '*');
+        }
+
+        $cert = SertifikatTerbit::with(['edisi', 'kegiatanKursus'])
+            ->where('status_aktif', true)
+            ->where(function ($q) use ($needle) {
+                $q->where('nomor_sertifikat', $needle)
+                    ->orWhere('uuid_verifikasi', $needle);
+            })
+            ->first();
+
+        if (!$cert) {
+            return response()->json(['status' => 'not_found', 'valid' => false, 'message' => 'Sertifikat tidak ditemukan atau tidak aktif.'], 404)
+                ->header('Access-Control-Allow-Origin', '*');
+        }
+
+        return response()->json([
+            'status' => 'ok',
+            'valid' => true,
+            'data' => [
+                'nomor_sertifikat' => $cert->nomor_sertifikat,
+                'uuid' => $cert->uuid_verifikasi,
+                'nama_penerima' => $cert->nama_penerima,
+                'penerima_tipe' => $cert->penerima_tipe,
+                'jabatan_peran' => $cert->jabatan_peran,
+                'asal_instansi' => $cert->asal_instansi_tim,
+                'kegiatan' => $cert->edisi?->nama_edisi ?: $cert->kegiatanKursus?->nama_kegiatan,
+                'predikat' => $cert->predikat,
+                'tanggal_terbit' => $cert->tanggal_terbit?->format('Y-m-d'),
+                'validasi_url' => route('sertifikat.validasi.uuid', $cert->uuid_verifikasi),
+            ],
         ])->header('Access-Control-Allow-Origin', '*');
     }
 }
