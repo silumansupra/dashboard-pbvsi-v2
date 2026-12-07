@@ -798,6 +798,41 @@
             });
         });
 
+        // Pertahankan posisi scroll sidebar (SimpleBar / native) agar tidak melompat ke atas saat klik menu bawah
+        document.addEventListener('DOMContentLoaded', function() {
+            var scrollKey = 'pbvsi_sidebar_scroll_top';
+            function getSidebarScroller() {
+                return document.querySelector('#sidebar .simplebar-content-wrapper') || document.querySelector('#sidebar .sidebar-content');
+            }
+            function restoreSidebarScroll() {
+                var scroller = getSidebarScroller();
+                if (!scroller) return;
+                var saved = sessionStorage.getItem(scrollKey);
+                if (saved !== null) {
+                    scroller.scrollTop = parseInt(saved, 10) || 0;
+                } else {
+                    var activeItem = document.querySelector('#sidebar .sidebar-item.active');
+                    if (activeItem) {
+                        activeItem.scrollIntoView({ block: 'nearest' });
+                    }
+                }
+                scroller.addEventListener('scroll', function() {
+                    sessionStorage.setItem(scrollKey, scroller.scrollTop);
+                }, { passive: true });
+            }
+            // Jalankan setelah SimpleBar selesai mount
+            setTimeout(restoreSidebarScroll, 50);
+
+            document.querySelectorAll('#sidebar .sidebar-link').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    var scroller = getSidebarScroller();
+                    if (scroller) {
+                        sessionStorage.setItem(scrollKey, scroller.scrollTop);
+                    }
+                });
+            });
+        });
+
         // Unregister stale service workers (e.g. from previous apps on localhost/127.0.0.1)
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
