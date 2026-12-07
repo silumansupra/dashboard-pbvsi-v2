@@ -40,7 +40,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'orientasi' => 'P',
                 'text_header' => 'PENGURUS PUSAT PERSATUAN BOLAVOLI SELURUH INDONESIA',
                 'asset_logo_kanan' => 'assets/sertifikat/images/logo-pbvsi-big.png',
-                'asset_ttd_kiri' => 'assets/sertifikat/images/ttd.p.imam.png',
+                'asset_ttd_kiri' => 'assets/sertifikat/images/ttd_imam_stempel_new-2.png',
                 'asset_ttd_kanan' => 'assets/sertifikat/images/ttd/ttd-adang-ginanjar.png',
                 'is_active' => true,
             ]
@@ -56,7 +56,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'orientasi' => 'P',
                 'text_header' => 'PENGURUS PUSAT PERSATUAN BOLAVOLI SELURUH INDONESIA',
                 'asset_logo_kanan' => 'assets/sertifikat/images/logo-pbvsi-big.png',
-                'asset_ttd_kiri' => 'assets/sertifikat/images/ttd.p.imam.png',
+                'asset_ttd_kiri' => 'assets/sertifikat/images/ttd_imam_stempel_new-2.png',
                 'asset_ttd_kanan' => 'assets/sertifikat/images/ttd/ttd-adang-ginanjar.png',
                 'is_active' => true,
             ]

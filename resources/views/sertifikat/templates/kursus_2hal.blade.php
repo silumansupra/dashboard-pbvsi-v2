@@ -21,7 +21,7 @@
         return file_exists(public_path($defaultRel)) ? public_path($defaultRel) : null;
     };
 
-    $ttdKiriPath = $resolveAsset($template?->asset_ttd_kiri, 'assets/sertifikat/images/ttd.p.imam.png');
+    $ttdKiriPath = $resolveAsset($template?->asset_ttd_kiri, 'assets/sertifikat/images/ttd_imam_stempel_new-2.png');
     $ttdKananPath = $resolveAsset($template?->asset_ttd_kanan, 'assets/sertifikat/images/ttd/ttd-adang-ginanjar.png');
 
     // Pas foto 3x4 peserta
