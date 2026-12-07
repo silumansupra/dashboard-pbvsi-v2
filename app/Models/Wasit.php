@@ -12,6 +12,14 @@ class Wasit extends Model
     protected $table = 'member_wasit';
     protected string $encryptionContext = 'wasit';
 
+    public const LEVELS = [
+        'Daerah',
+        'Nasional',
+        'Kandidat AVC',
+        'AVC',
+        'FIVB',
+    ];
+
     protected $appends = ['foto_url', 'encrypted_id'];
 
     public function getFotoUrlAttribute(): string

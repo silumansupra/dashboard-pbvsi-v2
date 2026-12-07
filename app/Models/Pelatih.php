@@ -12,6 +12,14 @@ class Pelatih extends Model
     protected $table = 'member_pelatih';
     protected string $encryptionContext = 'pelatih';
 
+    public const LEVELS = [
+        'Daerah',
+        'Nasional',
+        'FIVB Lv1',
+        'FIVB Lv2',
+        'FIVB Lv3',
+    ];
+
     protected $appends = ['foto_url', 'encrypted_id'];
 
     public function getFotoUrlAttribute(): string

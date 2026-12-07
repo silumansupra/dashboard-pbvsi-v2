@@ -269,6 +269,10 @@ class BunnyCDNService
         $base = rtrim($this->baseUrl, '/');
         $cleanPath = ltrim($path, '/');
 
+        if (file_exists(public_path($cleanPath))) {
+            return asset($cleanPath);
+        }
+
         // If path is just a filename (e.g. hash.jpg/png) without directory and userId is provided
         if (!str_contains($cleanPath, '/') && $userId) {
             return "{$base}/pbvsi/uploads/images/profil/{$userId}/{$cleanPath}";

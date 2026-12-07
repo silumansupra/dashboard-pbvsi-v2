@@ -13,12 +13,14 @@ class SertifikatPdfService
 
     public function renderHtml(SertifikatTerbit $sertifikat): string
     {
-        $sertifikat->loadMissing(['template', 'edisi.turnamen']);
+        $sertifikat->loadMissing(['template', 'edisi.turnamen', 'kegiatanKursus.materis', 'user']);
         $template = $sertifikat->template;
 
         $layoutConfig = $template->layout_config ?? [];
         if (!empty($layoutConfig['enabled']) && !empty($layoutConfig['elements'])) {
             $viewName = 'sertifikat.templates.custom_layout';
+        } elseif (!empty($sertifikat->kegiatan_kursus_id) && view()->exists('sertifikat.templates.kursus_2hal')) {
+            $viewName = 'sertifikat.templates.kursus_2hal';
         } else {
             $viewName = $template->blade_view ?? 'sertifikat.templates.universal';
             if (!view()->exists($viewName)) {
@@ -79,6 +81,13 @@ class SertifikatPdfService
             $this->renderCustomLayoutDirect($mpdf, $sertifikat, $layoutConfig);
         } else {
             $mpdf->WriteHTML($this->renderHtml($sertifikat));
+            if (!empty($sertifikat->kegiatan_kursus_id) && view()->exists('sertifikat.templates.kursus_2hal_page2')) {
+                $mpdf->AddPage('P');
+                $page2Html = view('sertifikat.templates.kursus_2hal_page2', [
+                    'sertifikat' => $sertifikat,
+                ])->render();
+                $mpdf->WriteHTML($page2Html);
+            }
         }
 
         $safeName = preg_replace('/[^A-Za-z0-9\-]+/', '-', strtolower($sertifikat->nama_penerima));

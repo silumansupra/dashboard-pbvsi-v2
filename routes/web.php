@@ -14,6 +14,8 @@ use App\Http\Controllers\KycVerificationController;
 use App\Http\Controllers\MenuManagerController;
 use App\Http\Controllers\SertifikatAdminController;
 use App\Http\Controllers\SertifikatPublikController;
+use App\Http\Controllers\KursusAdminController;
+use App\Http\Controllers\SertifikasiPortalController;
 
 // Auth Routes (Login, Logout, & Lupa/Reset Password)
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -286,4 +288,39 @@ Route::get('/validasi/{uuid}', [SertifikatPublikController::class, 'validasi'])-
 Route::prefix('api/public/sertifikat')->group(function () {
     Route::get('/edisi', [SertifikatPublikController::class, 'apiEdisi']);
     Route::get('/edisi/{slug}', [SertifikatPublikController::class, 'apiSertifikat']);
+});
+
+// =========================================================================
+// MODUL SERTIFIKASI WASIT & PELATIH (KURSUS, AKTIVASI WA, & PORTAL)
+// =========================================================================
+Route::get('/aktivasi-sertifikasi/{token}', [SertifikasiPortalController::class, 'showAktivasi'])->name('sertifikasi.aktivasi');
+Route::post('/aktivasi-sertifikasi/{token}', [SertifikasiPortalController::class, 'submitAktivasi'])->name('sertifikasi.aktivasi.submit');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/sertifikasi-saya', [SertifikasiPortalController::class, 'index'])->name('sertifikasi.portal');
+    Route::get('/sertifikasi-saya/download/{sertifikatId}', [SertifikasiPortalController::class, 'download'])->name('sertifikasi.portal.download');
+});
+
+Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::get('/', [KursusAdminController::class, 'index'])->name('index');
+    Route::post('/', [KursusAdminController::class, 'store'])->name('store');
+    Route::get('/{id}', [KursusAdminController::class, 'show'])->name('show');
+    Route::put('/{id}', [KursusAdminController::class, 'update'])->name('update');
+    Route::delete('/{id}', [KursusAdminController::class, 'destroy'])->name('destroy');
+
+    Route::post('/{id}/materi', [KursusAdminController::class, 'storeMateri'])->name('materi.store');
+    Route::delete('/{id}/materi/{materiId}', [KursusAdminController::class, 'destroyMateri'])->name('materi.destroy');
+
+    Route::post('/{id}/pengajar', [KursusAdminController::class, 'storePengajar'])->name('pengajar.store');
+    Route::put('/{id}/pengajar/{index}', [KursusAdminController::class, 'updatePengajar'])->name('pengajar.update');
+    Route::delete('/{id}/pengajar/{index}', [KursusAdminController::class, 'destroyPengajar'])->name('pengajar.destroy');
+
+    Route::post('/{id}/peserta', [KursusAdminController::class, 'storePeserta'])->name('peserta.store');
+    Route::post('/{id}/peserta-eksisting', [KursusAdminController::class, 'storePesertaExisting'])->name('peserta.store_existing');
+    Route::post('/{id}/import-csv', [KursusAdminController::class, 'importCsv'])->name('peserta.import_csv');
+    Route::post('/{id}/peserta/{pesertaId}/kelulusan', [KursusAdminController::class, 'updateKelulusan'])->name('peserta.kelulusan');
+    Route::post('/{id}/peserta/bulk-kelulusan', [KursusAdminController::class, 'bulkKelulusan'])->name('peserta.bulk_kelulusan');
+    Route::get('/{id}/peserta/{pesertaId}/wa', [KursusAdminController::class, 'sendWaLink'])->name('peserta.wa');
+    Route::get('/{id}/peserta/{pesertaId}/preview-pdf', [KursusAdminController::class, 'previewPesertaPdf'])->name('peserta.preview_pdf');
+    Route::post('/{id}/generate-sertifikat', [KursusAdminController::class, 'generateCertificates'])->name('generate_sertifikat');
 });

@@ -29,8 +29,11 @@ class DashboardController extends Controller
             return $this->dashboardAdminTim($request, $user);
         }
 
-        // Jika user login dan BUKAN Superadmin (Pemain, Wasit, Pelatih, Pengprov, Klub, dll), arahkan ke Portal Anggota dalam pengembangan
+        // Jika user login dan BUKAN Superadmin (Pemain, Wasit, Pelatih, Pengprov, Klub, dll), arahkan ke Portal Anggota
         if ($user && !$user->hasRole('superadmin')) {
+            if ($user->hasRole('wasit') || $user->hasRole('pelatih')) {
+                return redirect()->route('sertifikasi.portal');
+            }
             return $this->dashboardPortalUnderDev($request, $user);
         }
 

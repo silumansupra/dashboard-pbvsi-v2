@@ -63,4 +63,9 @@ class SertifikatTerbit extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function kegiatanKursus()
+    {
+        return $this->belongsTo(KursusKegiatan::class, 'kegiatan_kursus_id');
+    }
 }
