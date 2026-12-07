@@ -13,7 +13,6 @@ use App\Models\Role;
 use App\Models\SertifikatTemplate;
 use App\Models\User;
 use App\Models\UserProfile;
-use App\Services\BunnyCDNService;
 use App\Services\MenuService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -401,9 +400,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
             }
         }
 
-        $bunny = app(BunnyCDNService::class);
-
-        $importPeserta = function (KursusKegiatan $kegiatan, array $rows) use ($rolePelatih, $findPengprovId, $bunny) {
+        $importPeserta = function (KursusKegiatan $kegiatan, array $rows) use ($rolePelatih, $findPengprovId) {
             foreach ($rows as $row) {
                 $nikRaw = (string) ($row['nik'] ?? '');
                 $nikClean = preg_replace('/[^0-9]/', '', $nikRaw);
@@ -450,18 +447,12 @@ class KursusSertifikasiProductionSeeder extends Seeder
                     $user->roles()->syncWithoutDetaching([$rolePelatih->id]);
                 }
 
-                // Upload foto lokal ke BunnyCDN hanya jika user belum punya avatar_path
+                // Isi foto lokal jika user belum punya avatar_path (langsung terbaca via BunnyCDNService::getUrl tanpa blocking HTTP saat seeding)
                 $fotoPathFinal = $user->avatar_path;
                 if (empty($fotoPathFinal) && !empty($row['foto_local'])) {
-                    $fullFoto = public_path(ltrim($row['foto_local'], '/'));
-                    if (file_exists($fullFoto)) {
-                        $ext = pathinfo($fullFoto, PATHINFO_EXTENSION) ?: 'jpeg';
-                        $fname = 'foto-' . $user->id . '-' . Str::slug(Str::limit($user->name, 20, '')) . '.' . $ext;
-                        $remote = $bunny->upload($fullFoto, 'uploads/kursus/peserta/foto', $fname);
-                        $fotoPathFinal = $remote ?: $row['foto_local'];
-                        $user->avatar_path = $fotoPathFinal;
-                        $user->save();
-                    }
+                    $fotoPathFinal = $row['foto_local'];
+                    $user->avatar_path = $fotoPathFinal;
+                    $user->save();
                 }
 
                 $jk = null;
@@ -478,14 +469,8 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 }
                 $ktpPathFinal = $profile->ktp_path;
                 if (empty($ktpPathFinal) && !empty($row['ktp_local'])) {
-                    $fullKtp = public_path(ltrim($row['ktp_local'], '/'));
-                    if (file_exists($fullKtp)) {
-                        $ext = pathinfo($fullKtp, PATHINFO_EXTENSION) ?: 'jpeg';
-                        $fname = 'ktp-' . $user->id . '-' . Str::slug(Str::limit($user->name, 20, '')) . '.' . $ext;
-                        $remote = $bunny->upload($fullKtp, 'uploads/kursus/peserta/ktp', $fname);
-                        $ktpPathFinal = $remote ?: $row['ktp_local'];
-                        $profile->ktp_path = $ktpPathFinal;
-                    }
+                    $ktpPathFinal = $row['ktp_local'];
+                    $profile->ktp_path = $ktpPathFinal;
                 }
                 if (empty($profile->jenis_kelamin) && $jk) {
                     $profile->jenis_kelamin = $jk;
