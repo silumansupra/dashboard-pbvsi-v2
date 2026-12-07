@@ -76,6 +76,6 @@ class KursusKegiatan extends Model
 
     public function getKategoriLabelAttribute(): string
     {
-        return $this->kategori_bidang === 'VOLI_PANTAI' ? 'Bolavoli Pantai' : 'Bolavoli Indoor';
+        return $this->kategori_bidang === 'VOLI_PANTAI' ? 'Bolavoli Pantai' : 'Bolavoli';
     }
 }

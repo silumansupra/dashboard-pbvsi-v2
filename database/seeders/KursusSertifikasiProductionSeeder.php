@@ -165,7 +165,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
 
         $kegiatanList = [
             [
-                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Indoor Tingkat Nasional - Lubuklinggau (Juni 2026)',
+                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Tingkat Nasional - Lubuklinggau (Juni 2026)',
                 'bidang_kursus' => 'PELATIH',
                 'kategori_bidang' => 'INDOOR',
                 'level_tingkat' => 'Nasional',
@@ -282,7 +282,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'ketua_binpres_jabatan' => 'Irjen Polisi (P)',
             ],
             [
-                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Indoor Tingkat Nasional - Kota Ambon (Sept 2026)',
+                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Tingkat Nasional - Kota Ambon (Sept 2026)',
                 'bidang_kursus' => 'PELATIH',
                 'kategori_bidang' => 'INDOOR',
                 'level_tingkat' => 'Nasional',
@@ -350,7 +350,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'ketua_binpres_jabatan' => 'Irjen Polisi (P)',
             ],
             [
-                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Indoor Tingkat Nasional - Lubuklinggau (Okt 2026)',
+                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Tingkat Nasional - Lubuklinggau (Okt 2026)',
                 'bidang_kursus' => 'PELATIH',
                 'kategori_bidang' => 'INDOOR',
                 'level_tingkat' => 'Nasional',
@@ -560,7 +560,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
         };
 
         // 4. Import 26 Peserta Kursus Pelatih Nasional Ambon (Sept 2026)
-        $ambonKegiatan = $kegiatanByKey['Kursus Pelatih Bolavoli Indoor Tingkat Nasional - Kota Ambon (Sept 2026)'] ?? null;
+        $ambonKegiatan = $kegiatanByKey['Kursus Pelatih Bolavoli Tingkat Nasional - Kota Ambon (Sept 2026)'] ?? null;
         $csvPath = public_path('uploads/kursus/ambon-2026/daftar_peserta_ambon.csv');
         if ($ambonKegiatan && file_exists($csvPath)) {
             $rows = [];
@@ -589,7 +589,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
         }
 
         // 5. Import 19 Peserta Kursus Pelatih Nasional Lubuklinggau (18 - 24 Okt 2026)
-        $lubukKegiatan = $kegiatanByKey['Kursus Pelatih Bolavoli Indoor Tingkat Nasional - Lubuklinggau (Okt 2026)'] ?? null;
+        $lubukKegiatan = $kegiatanByKey['Kursus Pelatih Bolavoli Tingkat Nasional - Lubuklinggau (Okt 2026)'] ?? null;
         if ($lubukKegiatan) {
             $lubukRows = [
                 ['nama' => 'H. Edi Wijaya, S.T.', 'tempat_lahir' => 'Lohsari', 'tanggal_lahir' => '1989-02-12', 'jk' => 'Laki-laki', 'nik' => '1222021202890001', 'hp' => '082165023666', 'email' => 'abil96814@gmail.com', 'daerah' => 'Bengkulu'],

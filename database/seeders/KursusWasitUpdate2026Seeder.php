@@ -86,7 +86,7 @@ class KursusWasitUpdate2026Seeder extends Seeder
         $kegJkt = KursusKegiatan::where('lokasi_kursus', 'like', '%DKI JAKARTA%')->first();
         if ($kegJkt) {
             $kegJkt->update([
-                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Indoor Tingkat Nasional - DKI Jakarta (Des 2026)',
+                'nama_kegiatan' => 'Kursus Pelatih Bolavoli Tingkat Nasional - DKI Jakarta (Des 2026)',
                 'tanggal_mulai' => '2026-12-07',
                 'tanggal_selesai' => '2026-12-13',
                 'tanggal_label' => '07 - 13 Desember 2026',
@@ -102,7 +102,7 @@ class KursusWasitUpdate2026Seeder extends Seeder
         $kegAceh = KursusKegiatan::where('lokasi_kursus', 'like', '%ACEH%')->first();
         if ($kegAceh) {
             $kegAceh->update([
-                'nama_kegiatan' => 'Kursus Wasit & Pelatih Bolavoli Indoor Tingkat Nasional - Aceh (Maret 2027)',
+                'nama_kegiatan' => 'Kursus Wasit & Pelatih Bolavoli Tingkat Nasional - Aceh (Maret 2027)',
                 'tanggal_mulai' => '2027-03-21',
                 'tanggal_selesai' => '2027-03-29',
                 'tanggal_label' => '21 - 29 Maret 2027',

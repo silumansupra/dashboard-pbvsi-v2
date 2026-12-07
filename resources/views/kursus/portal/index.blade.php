@@ -62,7 +62,7 @@
                             <div class="border rounded p-3 h-100 bg-light">
                                 <div class="small text-muted">Lisensi Wasit</div>
                                 <div class="fs-5 fw-bold text-primary">{{ $wasit->tingkat_wasit ?: '-' }}</div>
-                                <div class="small mt-1">Kategori: {{ $wasit->kategori_wasit === 'VOLI_PANTAI' ? 'Bolavoli Pantai' : 'Bolavoli Indoor' }}</div>
+                                <div class="small mt-1">Kategori: {{ $wasit->kategori_wasit === 'VOLI_PANTAI' ? 'Bolavoli Pantai' : 'Bolavoli' }}</div>
                                 <div class="small text-muted">{{ $wasit->pengprov?->nama_pengprov ?: 'PP. PBVSI' }}</div>
                             </div>
                         </div>

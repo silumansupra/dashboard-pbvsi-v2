@@ -202,7 +202,7 @@
                     <div class="col-md-4">
                         <label class="form-label">Kategori <span class="text-danger">*</span></label>
                         <select name="kategori_bidang" class="form-select" required>
-                            <option value="INDOOR">Bolavoli Indoor</option>
+                            <option value="INDOOR">Bolavoli</option>
                             <option value="VOLI_PANTAI">Bolavoli Pantai</option>
                         </select>
                     </div>
@@ -295,7 +295,7 @@
                     <div class="col-md-4">
                         <label class="form-label">Kategori <span class="text-danger">*</span></label>
                         <select name="kategori_bidang" id="editKategori" class="form-select" required>
-                            <option value="INDOOR">Bolavoli Indoor</option>
+                            <option value="INDOOR">Bolavoli</option>
                             <option value="VOLI_PANTAI">Bolavoli Pantai</option>
                         </select>
                     </div>
