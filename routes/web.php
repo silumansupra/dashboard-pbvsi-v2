@@ -304,6 +304,11 @@ Route::middleware(['auth'])->group(function () {
 Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'role:superadmin'])->group(function () {
     Route::get('/', [KursusAdminController::class, 'index'])->name('index');
     Route::post('/', [KursusAdminController::class, 'store'])->name('store');
+
+    Route::get('/peserta', [KursusAdminController::class, 'pesertaIndex'])->name('peserta.index');
+    Route::get('/peserta/{pesertaId}/detail', [KursusAdminController::class, 'pesertaDetail'])->name('peserta.detail');
+    Route::get('/sertifikat', [KursusAdminController::class, 'sertifikatIndex'])->name('sertifikat.index');
+
     Route::get('/{id}', [KursusAdminController::class, 'show'])->name('show');
     Route::put('/{id}', [KursusAdminController::class, 'update'])->name('update');
     Route::delete('/{id}', [KursusAdminController::class, 'destroy'])->name('destroy');

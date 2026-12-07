@@ -75,14 +75,56 @@ class KursusSertifikasiProductionSeeder extends Seeder
             }
         }
 
-        Menu::updateOrCreate(
-            ['route_name' => 'kursus.admin.index', 'parent_id' => null],
+        // Hapus menu root lama jika sebelumnya pernah dibuat sebagai single menu
+        Menu::where('route_name', 'kursus.admin.index')->whereNull('parent_id')->delete();
+
+        $parentKursus = Menu::updateOrCreate(
+            ['title' => 'Manajemen Kursus/Pelatihan', 'parent_id' => null],
             [
-                'title' => 'Kursus & Sertifikasi',
-                'url' => '/admin/kursus',
+                'route_name' => null,
+                'url' => '#!',
                 'icon' => 'fa-solid fa-graduation-cap',
                 'permission_key' => 'sertifikat.view',
                 'order' => 44,
+                'is_active' => true,
+                'target' => '_self',
+            ]
+        );
+
+        Menu::updateOrCreate(
+            ['route_name' => 'kursus.admin.index', 'parent_id' => $parentKursus->id],
+            [
+                'title' => 'Data Kursus/Pelatihan',
+                'url' => '/admin/kursus',
+                'icon' => 'fa-solid fa-chalkboard',
+                'permission_key' => 'sertifikat.view',
+                'order' => 1,
+                'is_active' => true,
+                'target' => '_self',
+            ]
+        );
+
+        Menu::updateOrCreate(
+            ['route_name' => 'kursus.admin.peserta.index', 'parent_id' => $parentKursus->id],
+            [
+                'title' => 'Data Peserta Kursus',
+                'url' => '/admin/kursus/peserta',
+                'icon' => 'fa-solid fa-users',
+                'permission_key' => 'sertifikat.view',
+                'order' => 2,
+                'is_active' => true,
+                'target' => '_self',
+            ]
+        );
+
+        Menu::updateOrCreate(
+            ['route_name' => 'kursus.admin.sertifikat.index', 'parent_id' => $parentKursus->id],
+            [
+                'title' => 'Data Sertifikat',
+                'url' => '/admin/kursus/sertifikat',
+                'icon' => 'fa-solid fa-certificate',
+                'permission_key' => 'sertifikat.view',
+                'order' => 3,
                 'is_active' => true,
                 'target' => '_self',
             ]

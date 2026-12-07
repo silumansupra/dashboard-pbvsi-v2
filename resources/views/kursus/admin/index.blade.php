@@ -135,9 +135,33 @@
                             </span>
                         </td>
                         <td class="text-end">
-                            <a href="{{ route('kursus.admin.show', $k->id) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fa-solid fa-folder-open me-1"></i> Kelola
-                            </a>
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ route('kursus.admin.show', $k->id) }}" class="btn btn-sm btn-outline-primary" title="Kelola Peserta & Materi">
+                                    <i class="fa-solid fa-folder-open me-1"></i> Kelola
+                                </a>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-secondary btn-edit-kegiatan"
+                                    data-action="{{ route('kursus.admin.update', $k->id) }}"
+                                    data-nama="{{ $k->nama_kegiatan }}"
+                                    data-bidang="{{ $k->bidang_kursus }}"
+                                    data-kategori="{{ $k->kategori_bidang }}"
+                                    data-level="{{ $k->level_tingkat }}"
+                                    data-pengprov="{{ $k->pengprov_id }}"
+                                    data-status="{{ $k->status_kegiatan }}"
+                                    data-lokasi="{{ $k->lokasi_kursus }}"
+                                    data-zona="{{ $k->zona_daerah }}"
+                                    data-mulai="{{ $k->tanggal_mulai?->format('Y-m-d') }}"
+                                    data-selesai="{{ $k->tanggal_selesai?->format('Y-m-d') }}"
+                                    data-tanggallabel="{{ $k->tanggal_label }}"
+                                    title="Edit Kegiatan">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <form method="POST" action="{{ route('kursus.admin.destroy', $k->id) }}" onsubmit="return confirm('Hapus kegiatan kursus ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -243,6 +267,89 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Edit Kegiatan -->
+<div class="modal fade" id="modalEditKegiatan" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST" id="formEditKegiatan" action="" class="modal-content">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="redirect_to" value="index">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Kegiatan Kursus Wasit / Pelatih</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Nama Kegiatan <span class="text-danger">*</span></label>
+                        <input type="text" name="nama_kegiatan" id="editNama" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Bidang <span class="text-danger">*</span></label>
+                        <select name="bidang_kursus" id="editBidang" class="form-select" required>
+                            <option value="WASIT">Wasit</option>
+                            <option value="PELATIH">Pelatih</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Kategori <span class="text-danger">*</span></label>
+                        <select name="kategori_bidang" id="editKategori" class="form-select" required>
+                            <option value="INDOOR">Bolavoli Indoor</option>
+                            <option value="VOLI_PANTAI">Bolavoli Pantai</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Level / Tingkatan <span class="text-danger">*</span></label>
+                        <select name="level_tingkat" id="editLevel" class="form-select" required></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Pengprov Tuan Rumah</label>
+                        <select name="pengprov_id" id="editPengprov" class="form-select">
+                            <option value="">-- PP. PBVSI Pusat --</option>
+                            @foreach($pengprovs as $p)
+                                <option value="{{ $p->id }}">{{ $p->nama_pengprov }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Status Kegiatan</label>
+                        <select name="status_kegiatan" id="editStatus" class="form-select">
+                            <option value="TERJADWAL">TERJADWAL</option>
+                            <option value="BERJALAN">BERJALAN</option>
+                            <option value="SELESAI">SELESAI</option>
+                            <option value="BATAL">BATAL</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Lokasi Kursus</label>
+                        <input type="text" name="lokasi_kursus" id="editLokasi" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Zona Daerah</label>
+                        <input type="text" name="zona_daerah" id="editZona" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tanggal Mulai</label>
+                        <input type="date" name="tanggal_mulai" id="editMulai" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Tanggal Selesai</label>
+                        <input type="date" name="tanggal_selesai" id="editSelesai" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Label Tanggal Teks</label>
+                        <input type="text" name="tanggal_label" id="editTanggalLabel" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -252,17 +359,40 @@
     const bidangEl = document.getElementById('bidangSelect');
     const levelEl = document.getElementById('levelSelect');
 
-    function syncLevels() {
-        const list = bidangEl.value === 'WASIT' ? wasitLevels : pelatihLevels;
-        levelEl.innerHTML = '';
+    function syncLevels(targetBidangEl, targetLevelEl, selectedValue = null) {
+        const list = targetBidangEl.value === 'WASIT' ? wasitLevels : pelatihLevels;
+        targetLevelEl.innerHTML = '';
         list.forEach(lvl => {
             const opt = document.createElement('option');
             opt.value = lvl;
             opt.textContent = lvl;
-            levelEl.appendChild(opt);
+            if (selectedValue && selectedValue === lvl) opt.selected = true;
+            targetLevelEl.appendChild(opt);
         });
     }
-    bidangEl.addEventListener('change', syncLevels);
-    syncLevels();
+    bidangEl.addEventListener('change', () => syncLevels(bidangEl, levelEl));
+    syncLevels(bidangEl, levelEl);
+
+    const editBidangEl = document.getElementById('editBidang');
+    const editLevelEl = document.getElementById('editLevel');
+    editBidangEl.addEventListener('change', () => syncLevels(editBidangEl, editLevelEl));
+
+    document.querySelectorAll('.btn-edit-kegiatan').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('formEditKegiatan').action = this.dataset.action;
+            document.getElementById('editNama').value = this.dataset.nama || '';
+            editBidangEl.value = this.dataset.bidang || 'WASIT';
+            syncLevels(editBidangEl, editLevelEl, this.dataset.level || '');
+            document.getElementById('editKategori').value = this.dataset.kategori || 'INDOOR';
+            document.getElementById('editPengprov').value = this.dataset.pengprov || '';
+            document.getElementById('editStatus').value = this.dataset.status || 'TERJADWAL';
+            document.getElementById('editLokasi').value = this.dataset.lokasi || '';
+            document.getElementById('editZona').value = this.dataset.zona || '';
+            document.getElementById('editMulai').value = this.dataset.mulai || '';
+            document.getElementById('editSelesai').value = this.dataset.selesai || '';
+            document.getElementById('editTanggalLabel').value = this.dataset.tanggallabel || '';
+            new bootstrap.Modal(document.getElementById('modalEditKegiatan')).show();
+        });
+    });
 </script>
 @endpush

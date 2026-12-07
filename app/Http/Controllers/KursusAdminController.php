@@ -93,8 +93,159 @@ class KursusAdminController extends Controller
         $validated = $this->validateKegiatan($request);
         $kegiatan->update($validated);
 
+        if ($request->input('redirect_to') === 'index') {
+            return redirect()->route('kursus.admin.index')
+                ->with('success', 'Data kegiatan kursus berhasil diperbarui.');
+        }
+
         return redirect()->route('kursus.admin.show', $kegiatan->id)
             ->with('success', 'Data kegiatan kursus berhasil diperbarui.');
+    }
+
+    public function pesertaIndex(Request $request)
+    {
+        $query = KursusPeserta::with(['kegiatan.pengprov', 'user.profile']);
+
+        if ($request->filled('kegiatan_id')) {
+            $query->where('kegiatan_id', $request->kegiatan_id);
+        }
+        if ($request->filled('bidang')) {
+            $query->whereHas('kegiatan', fn ($q) => $q->where('bidang_kursus', $request->bidang));
+        }
+        if ($request->filled('kelulusan')) {
+            $query->where('status_kelulusan', $request->kelulusan);
+        }
+        if ($request->filled('klaim')) {
+            if ($request->klaim === 'claimed') {
+                $query->whereNotNull('claimed_at');
+            } elseif ($request->klaim === 'unclaimed') {
+                $query->whereNull('claimed_at');
+            }
+        }
+        if ($request->filled('q')) {
+            $q = trim($request->q);
+            $query->where(function ($sub) use ($q) {
+                $sub->where('asal_daerah', 'like', "%{$q}%")
+                    ->orWhere('nik_import', 'like', "%{$q}%")
+                    ->orWhere('no_hp_import', 'like', "%{$q}%")
+                    ->orWhereHas('user', function ($uq) use ($q) {
+                        $uq->where('name', 'like', "%{$q}%")
+                            ->orWhere('email', 'like', "%{$q}%")
+                            ->orWhere('phone', 'like', "%{$q}%");
+                    });
+            });
+        }
+
+        $pesertas = $query->orderByDesc('id')->paginate(30)->withQueryString();
+        $kegiatans = KursusKegiatan::orderByDesc('tanggal_mulai')->orderBy('nama_kegiatan')->get();
+
+        $sertifikatMap = SertifikatTerbit::whereNotNull('kegiatan_kursus_id')
+            ->get()
+            ->keyBy(fn ($s) => $s->kegiatan_kursus_id . '-' . $s->user_id);
+
+        $stats = [
+            'total' => KursusPeserta::count(),
+            'claimed' => KursusPeserta::whereNotNull('claimed_at')->count(),
+            'verified' => KursusPeserta::whereHas('user.profile', fn ($q) => $q->where('verification_status', 'VERIFIED'))->count(),
+            'lulus' => KursusPeserta::where('status_kelulusan', 'LULUS')->count(),
+        ];
+
+        return view('kursus.admin.peserta', compact('pesertas', 'kegiatans', 'sertifikatMap', 'stats'));
+    }
+
+    public function pesertaDetail(int $pesertaId)
+    {
+        $p = KursusPeserta::with(['kegiatan.pengprov', 'user.profile'])->findOrFail($pesertaId);
+        $user = $p->user;
+        $profile = $user?->profile;
+        $wasit = $user ? Wasit::with('pengprov')->where('user_id', $user->id)->first() : null;
+        $pelatih = $user ? Pelatih::with('pengprov')->where('user_id', $user->id)->first() : null;
+        $cert = $p->resolveSertifikat();
+
+        return response()->json([
+            'id' => $p->id,
+            'kegiatan_id' => $p->kegiatan_id,
+            'nama_kegiatan' => $p->kegiatan?->nama_kegiatan,
+            'bidang_kursus' => $p->kegiatan?->bidang_kursus,
+            'level_tingkat' => $p->kegiatan?->level_tingkat,
+            'nama' => $user?->name ?: '-',
+            'username' => $user?->username ?: '-',
+            'email' => $user?->email ?: '-',
+            'email_import' => $p->email_import ?: '-',
+            'phone' => $user?->phone ?: ($p->no_hp_import ?: '-'),
+            'nik' => $profile?->nik ?: ($p->nik_import ?: '-'),
+            'jenis_kelamin' => $profile?->jenis_kelamin === 'P' ? 'Perempuan' : ($profile?->jenis_kelamin === 'L' ? 'Laki-laki' : '-'),
+            'tempat_lahir' => $profile?->tempat_lahir ?: '-',
+            'tanggal_lahir' => $profile?->tanggal_lahir ? $profile->tanggal_lahir->format('d M Y') : '-',
+            'alamat' => $profile?->alamat ?: '-',
+            'asal_daerah' => $p->asal_daerah ?: '-',
+            'verification_status' => strtoupper((string) ($profile?->verification_status ?: 'UNVERIFIED')),
+            'rejection_reason' => $profile?->rejection_reason,
+            'claimed_at' => $p->claimed_at ? $p->claimed_at->format('d M Y H:i') : null,
+            'wa_sent_at' => $p->wa_sent_at ? $p->wa_sent_at->format('d M Y H:i') : null,
+            'status_kelulusan' => $p->status_kelulusan,
+            'nilai_akhir' => $p->nilai_akhir,
+            'catatan' => $p->catatan,
+            'metadata' => $p->metadata ?? [],
+            'avatar_url' => $user?->avatar_url ?: asset('images/no-user.svg'),
+            'ktp_url' => $profile?->ktp_url,
+            'selfie_ktp_url' => $profile?->selfie_ktp_url,
+            'wasit' => $wasit ? [
+                'tingkat' => $wasit->tingkat_wasit,
+                'kategori' => $wasit->kategori_wasit,
+                'nomor_lisensi' => $wasit->nomor_lisensi_wasit,
+                'catatan' => $wasit->catatan_perwasitan,
+            ] : null,
+            'pelatih' => $pelatih ? [
+                'tingkat' => $pelatih->tingkat_pelatih,
+                'nomor_lisensi' => $pelatih->nomor_lisensi_pelatih,
+            ] : null,
+            'sertifikat' => $cert ? [
+                'id' => $cert->id,
+                'nomor' => $cert->nomor_sertifikat,
+                'pdf_url' => route('sertifikat.admin.pdf', $cert->id),
+            ] : null,
+            'preview_draft_url' => route('kursus.admin.peserta.preview_pdf', [$p->kegiatan_id, $p->id]),
+            'wa_url' => route('kursus.admin.peserta.wa', [$p->kegiatan_id, $p->id]),
+            'kelulusan_url' => route('kursus.admin.peserta.kelulusan', [$p->kegiatan_id, $p->id]),
+        ]);
+    }
+
+    public function sertifikatIndex(Request $request)
+    {
+        $query = SertifikatTerbit::with(['template', 'kegiatanKursus', 'user'])
+            ->whereNotNull('kegiatan_kursus_id');
+
+        if ($request->filled('kegiatan_id')) {
+            $query->where('kegiatan_kursus_id', $request->kegiatan_id);
+        }
+        if ($request->filled('penerima_tipe')) {
+            $query->where('penerima_tipe', $request->penerima_tipe);
+        }
+        if ($request->filled('q')) {
+            $q = trim($request->q);
+            $query->where(function ($sub) use ($q) {
+                $sub->where('nama_penerima', 'like', "%{$q}%")
+                    ->orWhere('nomor_sertifikat', 'like', "%{$q}%")
+                    ->orWhere('asal_instansi_tim', 'like', "%{$q}%");
+            });
+        }
+
+        $sertifikats = $query->orderByDesc('id')->paginate(30)->withQueryString();
+        $kegiatans = KursusKegiatan::orderByDesc('tanggal_mulai')->orderBy('nama_kegiatan')->get();
+        $templates = SertifikatTemplate::where('is_active', true)
+            ->whereIn('tipe_sertifikat', ['KURSUS_WASIT', 'KURSUS_PELATIH'])
+            ->orderBy('nama_template')
+            ->get();
+
+        $stats = [
+            'total' => SertifikatTerbit::whereNotNull('kegiatan_kursus_id')->count(),
+            'wasit' => SertifikatTerbit::whereNotNull('kegiatan_kursus_id')->where('penerima_tipe', 'WASIT')->count(),
+            'pelatih' => SertifikatTerbit::whereNotNull('kegiatan_kursus_id')->where('penerima_tipe', 'PELATIH')->count(),
+            'aktif' => SertifikatTerbit::whereNotNull('kegiatan_kursus_id')->where('status_aktif', true)->count(),
+        ];
+
+        return view('kursus.admin.sertifikat', compact('sertifikats', 'kegiatans', 'templates', 'stats'));
     }
 
     public function destroy(int $id)
