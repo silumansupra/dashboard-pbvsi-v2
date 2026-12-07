@@ -242,9 +242,14 @@
                     @endif
                 </td>
                 <td style="vertical-align: middle; line-height: 1.45;">
-                    <strong>Verifikasi Keaslian Sertifikat</strong><br>
-                    Pindai QR Code atau kunjungi: {{ $validationUrl ?? route('sertifikat.validasi.uuid', $sertifikat->uuid_verifikasi) }}<br>
-                    UUID: {{ $sertifikat->uuid_verifikasi }}
+                    @if($sertifikat->uuid_verifikasi === '00000000-0000-0000-0000-000000000000')
+                        <strong style="color: #b45309;">DRAFT PREVIEW (Sertifikat Belum Diterbitkan)</strong><br>
+                        Nomor resmi, UUID unik, dan QR Validasi aktif akan dibuat otomatis setelah peserta berstatus <strong>LULUS</strong> dan admin menekan tombol <strong>Terbitkan Sertifikat</strong>.
+                    @else
+                        <strong>Verifikasi Keaslian Sertifikat</strong><br>
+                        Pindai QR Code atau kunjungi: {{ $validationUrl ?? route('sertifikat.validasi.uuid', $sertifikat->uuid_verifikasi) }}<br>
+                        UUID: {{ $sertifikat->uuid_verifikasi }}
+                    @endif
                 </td>
             </tr>
         </table>
