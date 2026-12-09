@@ -208,6 +208,15 @@
                                                     <i class="fa-regular fa-copy"></i>
                                                 </button>
                                             @endif
+                                            @if(auth()->user()?->hasRole('superadmin') || auth()->user()?->can('kursus.reset_user'))
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-danger reset-peserta-btn"
+                                                    data-url="{{ route('kursus.admin.peserta.reset', [$kegiatan->id, $p->id]) }}"
+                                                    data-name="{{ $p->user->name ?? 'Peserta' }}"
+                                                    title="Reset Aktivasi & Verifikasi User">
+                                                    <i class="fa-solid fa-rotate-left"></i>
+                                                </button>
+                                            @endif
                                         </div>
                                         @if($p->wa_sent_at)
                                             <div class="text-muted mt-1" style="font-size: 11px;">WA: {{ $p->wa_sent_at->format('d/m H:i') }}</div>
@@ -564,8 +573,22 @@
 </div>
 @endsection
 
+<form id="formResetPeserta" method="POST" class="d-none">
+    @csrf
+</form>
+
 @push('scripts')
 <script>
+    document.querySelectorAll('.reset-peserta-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const name = this.dataset.name || 'peserta ini';
+            if (confirm(`Reset aktivasi & verifikasi untuk ${name}? User harus aktivasi ulang lewat tautan.`)) {
+                const form = document.getElementById('formResetPeserta');
+                form.action = this.dataset.url;
+                form.submit();
+            }
+        });
+    });
     document.getElementById('checkAllPeserta')?.addEventListener('change', function () {
         document.querySelectorAll('.peserta-check').forEach(cb => cb.checked = this.checked);
     });

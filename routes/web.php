@@ -331,6 +331,7 @@ Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'role:
     Route::post('/{id}/peserta/{pesertaId}/kelulusan', [KursusAdminController::class, 'updateKelulusan'])->name('peserta.kelulusan');
     Route::post('/{id}/peserta/bulk-kelulusan', [KursusAdminController::class, 'bulkKelulusan'])->name('peserta.bulk_kelulusan');
     Route::get('/{id}/peserta/{pesertaId}/wa', [KursusAdminController::class, 'sendWaLink'])->name('peserta.wa');
+    Route::post('/{id}/peserta/{pesertaId}/reset', [KursusAdminController::class, 'resetPeserta'])->name('peserta.reset');
     Route::get('/{id}/peserta/{pesertaId}/preview-pdf', [KursusAdminController::class, 'previewPesertaPdf'])->name('peserta.preview_pdf');
     Route::post('/{id}/generate-sertifikat', [KursusAdminController::class, 'generateCertificates'])->name('generate_sertifikat');
 });

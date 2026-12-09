@@ -999,4 +999,54 @@ class KursusAdminController extends Controller
             ]);
         }
     }
+
+    /**
+     * Reset status aktivasi & verifikasi peserta untuk kebutuhan testing siklus ulang.
+     * Hanya dapat diakses oleh superadmin atau user dengan izin 'kursus.reset_user'.
+     */
+    public function resetPeserta(int $id, int $pesertaId)
+    {
+        $actor = auth()->user();
+        abort_unless(
+            $actor && ($actor->hasRole('superadmin') || $actor->can('kursus.reset_user')),
+            403,
+            'Anda tidak memiliki akses untuk mereset peserta.'
+        );
+
+        $peserta = KursusPeserta::with(['user.profile', 'kegiatan'])
+            ->where('kegiatan_id', $id)
+            ->findOrFail($pesertaId);
+
+        $peserta->claimed_at = null;
+        if (!$peserta->activation_token) {
+            $peserta->activation_token = Str::random(40);
+        }
+        $peserta->save();
+
+        if ($peserta->user) {
+            $user = $peserta->user;
+            $user->is_active = false;
+            $user->email_verified_at = null;
+            $user->password = Hash::make(Str::random(32));
+            if ($peserta->no_hp_import) {
+                $user->phone = $peserta->no_hp_import;
+            }
+            $user->save();
+
+            if ($user->profile) {
+                $user->profile->verification_status = 'UNVERIFIED';
+                $user->profile->save();
+            }
+
+            AuditLogService::log(
+                'kursus.peserta_reset',
+                "Admin {$actor->name} mereset status aktivasi & verifikasi peserta {$user->name} pada {$peserta->kegiatan?->nama_kegiatan}.",
+                ['user' => $user]
+            );
+        }
+
+        return redirect()
+            ->route('kursus.admin.show', $id)
+            ->with('success', 'Status aktivasi & verifikasi peserta berhasil di-reset. Tautan aktivasi dapat digunakan kembali.');
+    }
 }
