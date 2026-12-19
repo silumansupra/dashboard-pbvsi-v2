@@ -116,8 +116,8 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profil-saya', [AuthController::class, 'updateProfilSaya'])->name('akun.saya.update');
 });
 
-// Modul Pengaturan & Master Data PBVSI Pusat (Khusus Superadmin)
-Route::prefix('master')->name('master.')->middleware(['auth', 'role:superadmin'])->group(function () {
+// Modul Pengaturan & Master Data PBVSI Pusat (Superadmin atau User dengan permission master.data)
+Route::prefix('master')->name('master.')->middleware(['auth', 'permission:master.data'])->group(function () {
     Route::get('/wilayah', [MasterController::class, 'wilayah'])->name('wilayah');
     Route::post('/wilayah/provinsi', [MasterController::class, 'storeProvinsi'])->name('wilayah.provinsi.store');
     Route::put('/wilayah/provinsi/{id}', [MasterController::class, 'updateProvinsi'])->name('wilayah.provinsi.update');
@@ -173,7 +173,10 @@ Route::prefix('master')->name('master.')->middleware(['auth', 'role:superadmin']
     Route::get('/posisi/{id}/edit', [MasterController::class, 'editPosisi'])->name('posisi.edit');
     Route::put('/posisi/{id}', [MasterController::class, 'updatePosisi'])->name('posisi.update');
     Route::delete('/posisi/{id}', [MasterController::class, 'destroyPosisi'])->name('posisi.destroy');
+});
 
+// Modul Manajemen User & RBAC (Superadmin atau User dengan permission user.manage)
+Route::prefix('master')->name('master.')->middleware(['auth', 'permission:user.manage'])->group(function () {
     // 7. Master User & RBAC
     Route::get('/admin-tim', [MasterController::class, 'adminTim'])->name('admin_tim');
     Route::get('/users', [MasterController::class, 'users'])->name('users');
@@ -203,8 +206,8 @@ Route::prefix('master')->name('master.')->middleware(['auth'])->group(function (
     Route::post('/menus/{id}/toggle', [MenuManagerController::class, 'toggle'])->name('menus.toggle');
 });
 
-// Modul Database Personel & Anggota PBVSI Pusat (Khusus Superadmin)
-Route::prefix('personel')->name('personel.')->middleware(['auth', 'role:superadmin'])->group(function () {
+// Modul Database Personel & Anggota PBVSI Pusat (Superadmin atau User dengan permission personel.manage)
+Route::prefix('personel')->name('personel.')->middleware(['auth', 'permission:personel.manage'])->group(function () {
     // 1. Bank Pemain
     Route::get('/pemain', [PersonelController::class, 'pemain'])->name('pemain');
     Route::get('/pemain/create', [PersonelController::class, 'createPemain'])->name('pemain.create');
@@ -239,8 +242,8 @@ Route::prefix('personel')->name('personel.')->middleware(['auth', 'role:superadm
     Route::delete('/official/{id}', [PersonelController::class, 'destroyOfficial'])->name('official.destroy');
 });
 
-// Modul Audit Log & Keamanan Platform (Khusus Superadmin)
-Route::prefix('audit-logs')->name('audit-logs.')->middleware(['auth', 'role:superadmin'])->group(function () {
+// Modul Audit Log & Keamanan Platform (Superadmin atau User dengan permission audit.view)
+Route::prefix('audit-logs')->name('audit-logs.')->middleware(['auth', 'permission:audit.view'])->group(function () {
     Route::get('/', [AuditLogController::class, 'index'])->name('index');
     Route::get('/{id}', [AuditLogController::class, 'show'])->name('show');
 });
@@ -254,7 +257,7 @@ Route::redirect('/official', '/personel/official');
 // =========================================================================
 // MODUL SERTIFIKAT PBVSI (ADMIN, DIREKTORI PUBLIK, VALIDASI QR, & API WP)
 // =========================================================================
-Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth', 'role:superadmin'])->group(function () {
+Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth', 'permission:sertifikat.view'])->group(function () {
     Route::get('/', [SertifikatAdminController::class, 'index'])->name('index');
     Route::get('/generate', [SertifikatAdminController::class, 'create'])->name('generate');
     Route::post('/generate', [SertifikatAdminController::class, 'storeGenerate'])->name('generate.store');
@@ -306,7 +309,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/sertifikasi-saya/download/{sertifikatId}', [SertifikasiPortalController::class, 'download'])->name('sertifikasi.portal.download');
 });
 
-Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'role:superadmin'])->group(function () {
+Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'permission:sertifikat.view'])->group(function () {
     Route::get('/', [KursusAdminController::class, 'index'])->name('index');
     Route::post('/', [KursusAdminController::class, 'store'])->name('store');
 

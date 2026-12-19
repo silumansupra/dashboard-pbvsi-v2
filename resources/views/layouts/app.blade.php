@@ -553,36 +553,38 @@
                             @endforeach
                         @endif
 
-                        <li class="sidebar-header mt-3">Kompetisi Nasional</li>
-                        <li class="sidebar-item {{ request()->is('kejuaraan/kejurnas-u16*') ? 'active' : '' }}">
-                            <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'kejurnas-u16']) }}">
-                                <i class="align-middle fa-solid fa-volleyball text-info"></i> <span class="align-middle">Kejurnas U-16</span>
-                            </a>
-                        </li>
-                        <li class="sidebar-item {{ request()->is('kejuaraan/kejurnas-u17*') ? 'active' : '' }}">
-                            <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'kejurnas-u17']) }}">
-                                <i class="align-middle fa-solid fa-volleyball text-success"></i> <span class="align-middle">Kejurnas U-17</span>
-                            </a>
-                        </li>
-                        <li class="sidebar-item {{ request()->is('kejuaraan/livoli-divisi-utama*') ? 'active' : '' }}">
-                            <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'livoli-divisi-utama']) }}">
-                                <i class="align-middle fa-solid fa-trophy text-warning"></i> <span class="align-middle">Livoli Divisi Utama</span>
-                            </a>
-                        </li>
+                        @if(!$authUser->hasRole('wasit') && !$authUser->hasRole('pelatih'))
+                            <li class="sidebar-header mt-3">Kompetisi Nasional</li>
+                            <li class="sidebar-item {{ request()->is('kejuaraan/kejurnas-u16*') ? 'active' : '' }}">
+                                <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'kejurnas-u16']) }}">
+                                    <i class="align-middle fa-solid fa-volleyball text-info"></i> <span class="align-middle">Kejurnas U-16</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item {{ request()->is('kejuaraan/kejurnas-u17*') ? 'active' : '' }}">
+                                <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'kejurnas-u17']) }}">
+                                    <i class="align-middle fa-solid fa-volleyball text-success"></i> <span class="align-middle">Kejurnas U-17</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item {{ request()->is('kejuaraan/livoli-divisi-utama*') ? 'active' : '' }}">
+                                <a class="sidebar-link" href="{{ route('kejuaraan.index', ['slug' => 'livoli-divisi-utama']) }}">
+                                    <i class="align-middle fa-solid fa-trophy text-warning"></i> <span class="align-middle">Livoli Divisi Utama</span>
+                                </a>
+                            </li>
 
-                        <li class="sidebar-header mt-3">Legalitas & Ketentuan</li>
-                        <li class="sidebar-item {{ request()->routeIs('legal.privacy') ? 'active' : '' }}">
-                            <a class="sidebar-link" href="{{ route('legal.privacy') }}" target="_blank" rel="noopener noreferrer">
-                                <i class="align-middle fa-solid fa-shield-halved text-success"></i> <span class="align-middle">Kebijakan Privasi</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-white-50"></i>
-                            </a>
-                        </li>
-                        <li class="sidebar-item {{ request()->routeIs('legal.terms') ? 'active' : '' }}">
-                            <a class="sidebar-link" href="{{ route('legal.terms') }}" target="_blank" rel="noopener noreferrer">
-                                <i class="align-middle fa-solid fa-file-contract text-warning"></i> <span class="align-middle">Syarat & Ketentuan</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-white-50"></i>
-                            </a>
-                        </li>
+                            <li class="sidebar-header mt-3">Legalitas & Ketentuan</li>
+                            <li class="sidebar-item {{ request()->routeIs('legal.privacy') ? 'active' : '' }}">
+                                <a class="sidebar-link" href="{{ route('legal.privacy') }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="align-middle fa-solid fa-shield-halved text-success"></i> <span class="align-middle">Kebijakan Privasi</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-white-50"></i>
+                                </a>
+                            </li>
+                            <li class="sidebar-item {{ request()->routeIs('legal.terms') ? 'active' : '' }}">
+                                <a class="sidebar-link" href="{{ route('legal.terms') }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="align-middle fa-solid fa-file-contract text-warning"></i> <span class="align-middle">Syarat & Ketentuan</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square ms-1 small text-white-50"></i>
+                                </a>
+                            </li>
+                        @endif
 
                         <li class="sidebar-header mt-3">Sesi Login</li>
                         <li class="sidebar-item">

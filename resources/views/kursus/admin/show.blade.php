@@ -200,6 +200,25 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="d-flex justify-content-end gap-1">
+                                            @if($p->status_kelulusan === 'LULUS')
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-warning toggle-kelulusan-btn"
+                                                    data-url="{{ route('kursus.admin.peserta.kelulusan', [$kegiatan->id, $p->id]) }}"
+                                                    data-status="TIDAK_LULUS"
+                                                    data-name="{{ $p->user->name ?? 'Peserta' }}"
+                                                    title="Ubah menjadi Tidak Lulus">
+                                                    <i class="fa-solid fa-xmark me-1"></i> Tidak Lulus
+                                                </button>
+                                            @else
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-success toggle-kelulusan-btn"
+                                                    data-url="{{ route('kursus.admin.peserta.kelulusan', [$kegiatan->id, $p->id]) }}"
+                                                    data-status="LULUS"
+                                                    data-name="{{ $p->user->name ?? 'Peserta' }}"
+                                                    title="Luluskan Peserta">
+                                                    <i class="fa-solid fa-check me-1"></i> Luluskan
+                                                </button>
+                                            @endif
                                             <a href="{{ route('kursus.admin.peserta.wa', [$kegiatan->id, $p->id]) }}" target="_blank" class="btn btn-sm btn-success" title="Kirim Link Aktivasi via WhatsApp">
                                                 <i class="fa-brands fa-whatsapp me-1"></i> Kirim WA
                                             </a>
@@ -577,8 +596,26 @@
     @csrf
 </form>
 
+<form id="formUpdateKelulusan" method="POST" class="d-none">
+    @csrf
+    <input type="hidden" name="status_kelulusan" id="inputStatusKelulusan">
+</form>
+
 @push('scripts')
 <script>
+    document.querySelectorAll('.toggle-kelulusan-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const status = this.dataset.status;
+            const name = this.dataset.name || 'peserta ini';
+            const label = status === 'LULUS' ? 'LULUS' : 'TIDAK LULUS';
+            if (confirm(`Ubah status kelulusan ${name} menjadi ${label}?`)) {
+                const form = document.getElementById('formUpdateKelulusan');
+                form.action = this.dataset.url;
+                document.getElementById('inputStatusKelulusan').value = status;
+                form.submit();
+            }
+        });
+    });
     document.querySelectorAll('.reset-peserta-btn').forEach(btn => {
         btn.addEventListener('click', function () {
             const name = this.dataset.name || 'peserta ini';

@@ -397,6 +397,17 @@
             return;
         }
 
+        // Skip jika link mengarah ke download / PDF / export (tidak melakukan navigasi halaman)
+        const lowerHref = trimmed.toLowerCase();
+        if (
+            lowerHref.includes('/download') ||
+            lowerHref.includes('/export') ||
+            lowerHref.includes('/preview-pdf') ||
+            /\.pdf(\?|$)/i.test(lowerHref)
+        ) {
+            return;
+        }
+
         // Cek jika link hanya mengarah ke bookmark hash pada halaman yang sama
         try {
             const targetUrl = new URL(link.href, window.location.href);
