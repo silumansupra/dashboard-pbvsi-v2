@@ -123,6 +123,9 @@
                             <option value="PENDING">Set Terpilih: PENDING</option>
                         </select>
                         <button type="submit" class="btn btn-sm btn-outline-primary">Terapkan Massal</button>
+                        <button type="button" id="btnBulkKirimEmail" class="btn btn-sm btn-outline-info" data-url="{{ route('kursus.admin.peserta.bulk_email', $kegiatan->id) }}" title="Kirim email link aktivasi ke peserta terpilih atau semua yang memiliki email asli">
+                            <i class="fa-solid fa-envelope me-1"></i> Bulk Kirim Email
+                        </button>
                     </div>
                     <div class="small text-muted">Syarat download peserta: <strong>KYC VERIFIED</strong> &amp; <strong>LULUS</strong></div>
                 </div>
@@ -166,7 +169,23 @@
                                     </td>
                                     <td>
                                         <div>{{ $p->user?->phone ?: ($p->no_hp_import ?: '-') }}</div>
-                                        <div class="text-muted">{{ $p->user?->email }}</div>
+                                        <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                            <span class="{{ $p->has_real_email ? 'text-muted' : 'text-danger' }}">
+                                                {{ $p->resolved_email ?: '-' }}
+                                            </span>
+                                            @if(!$p->has_real_email)
+                                                <span class="badge bg-warning text-dark" style="font-size: 10px;">Placeholder</span>
+                                            @endif
+                                            <button type="button"
+                                                class="btn btn-xs btn-link p-0 ms-1 text-primary btn-edit-email"
+                                                data-action="{{ route('kursus.admin.peserta.update_email', [$kegiatan->id, $p->id]) }}"
+                                                data-name="{{ $p->user?->name ?? 'Peserta' }}"
+                                                data-email="{{ $p->resolved_email ?? '' }}"
+                                                data-is-placeholder="{{ $p->has_real_email ? '0' : '1' }}"
+                                                title="Edit Email Peserta">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                     <td>
                                         @if($p->claimed_at)
@@ -222,6 +241,23 @@
                                             <a href="{{ route('kursus.admin.peserta.wa', [$kegiatan->id, $p->id]) }}" target="_blank" class="btn btn-sm btn-success" title="Kirim Link Aktivasi via WhatsApp">
                                                 <i class="fa-brands fa-whatsapp me-1"></i> Kirim WA
                                             </a>
+                                            @if($p->has_real_email)
+                                                <button type="button"
+                                                    class="btn btn-sm btn-info text-white send-email-btn"
+                                                    data-url="{{ route('kursus.admin.peserta.email', [$kegiatan->id, $p->id]) }}"
+                                                    data-email="{{ $p->resolved_email }}"
+                                                    data-name="{{ $p->user?->name ?? 'Peserta' }}"
+                                                    title="Kirim Link Aktivasi via Email">
+                                                    <i class="fa-solid fa-envelope me-1"></i> Kirim Email
+                                                </button>
+                                            @else
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    disabled
+                                                    title="Email masih placeholder / belum diisi. Klik ikon edit email terlebih dahulu.">
+                                                    <i class="fa-solid fa-envelope me-1"></i> Kirim Email
+                                                </button>
+                                            @endif
                                             @if($aktivasiUrl)
                                                 <button type="button" class="btn btn-sm btn-outline-secondary copy-link-btn" data-url="{{ $aktivasiUrl }}" title="Salin Link Aktivasi">
                                                     <i class="fa-regular fa-copy"></i>
@@ -237,8 +273,15 @@
                                                 </button>
                                             @endif
                                         </div>
-                                        @if($p->wa_sent_at)
-                                            <div class="text-muted mt-1" style="font-size: 11px;">WA: {{ $p->wa_sent_at->format('d/m H:i') }}</div>
+                                        @if($p->wa_sent_at || $p->email_sent_at)
+                                            <div class="text-muted mt-1" style="font-size: 11px;">
+                                                @if($p->wa_sent_at)
+                                                    <span class="me-2">WA: {{ $p->wa_sent_at->format('d/m H:i') }}</span>
+                                                @endif
+                                                @if($p->email_sent_at)
+                                                    <span>Email: {{ $p->email_sent_at->format('d/m H:i') }}</span>
+                                                @endif
+                                            </div>
                                         @endif
                                     </td>
                                 </tr>
@@ -590,6 +633,36 @@
         </form>
     </div>
 </div>
+<div class="modal fade" id="modalEditEmail" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="formEditEmail" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-envelope-open-text text-primary me-2"></i>Edit Email Peserta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <div class="small text-muted">Nama Peserta</div>
+                    <div class="fw-semibold" id="editEmailNama">-</div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-muted">Email Saat Ini</div>
+                    <div class="small text-break" id="editEmailCurrent">-</div>
+                </div>
+                <div class="mb-2">
+                    <label for="editEmailInput" class="form-label small fw-semibold">Alamat Email Asli *</label>
+                    <input type="email" name="email" id="editEmailInput" class="form-control" placeholder="contoh: nama@gmail.com" required>
+                    <div class="form-text">Tidak boleh menggunakan domain placeholder <code>@pending.pbvsi.or.id</code>.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Email</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 <form id="formResetPeserta" method="POST" class="d-none">
@@ -599,6 +672,15 @@
 <form id="formUpdateKelulusan" method="POST" class="d-none">
     @csrf
     <input type="hidden" name="status_kelulusan" id="inputStatusKelulusan">
+</form>
+
+<form id="formSendEmail" method="POST" class="d-none">
+    @csrf
+</form>
+
+<form id="formBulkKirimEmail" method="POST" class="d-none">
+    @csrf
+    <div id="bulkEmailIdsContainer"></div>
 </form>
 
 @push('scripts')
@@ -658,6 +740,50 @@
             }
             new bootstrap.Modal(document.getElementById('modalEditPengajar')).show();
         });
+    });
+    document.querySelectorAll('.btn-edit-email').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('formEditEmail').action = this.dataset.action;
+            document.getElementById('editEmailNama').textContent = this.dataset.name || '-';
+            const currentEmail = this.dataset.email || '-';
+            document.getElementById('editEmailCurrent').textContent = currentEmail;
+            const input = document.getElementById('editEmailInput');
+            input.value = this.dataset.isPlaceholder === '1' ? '' : currentEmail;
+            new bootstrap.Modal(document.getElementById('modalEditEmail')).show();
+            setTimeout(() => input.focus(), 200);
+        });
+    });
+    document.querySelectorAll('.send-email-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const name = this.dataset.name || 'peserta ini';
+            const email = this.dataset.email || '';
+            if (confirm(`Kirim link aktivasi ke email ${name} (${email})?`)) {
+                const form = document.getElementById('formSendEmail');
+                form.action = this.dataset.url;
+                form.submit();
+            }
+        });
+    });
+    document.getElementById('btnBulkKirimEmail')?.addEventListener('click', function () {
+        const checked = Array.from(document.querySelectorAll('.peserta-check:checked'));
+        const msg = checked.length > 0
+            ? `Kirim email link aktivasi ke ${checked.length} peserta terpilih? (Email placeholder akan dilewati otomatis)`
+            : 'Tidak ada peserta yang dicentang. Kirim email link aktivasi ke SEMUA peserta yang memiliki email asli? (Email placeholder akan dilewati otomatis)';
+        if (!confirm(msg)) {
+            return;
+        }
+        const container = document.getElementById('bulkEmailIdsContainer');
+        container.innerHTML = '';
+        checked.forEach(cb => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'peserta_ids[]';
+            hidden.value = cb.value;
+            container.appendChild(hidden);
+        });
+        const form = document.getElementById('formBulkKirimEmail');
+        form.action = this.dataset.url;
+        form.submit();
     });
 </script>
 @endpush

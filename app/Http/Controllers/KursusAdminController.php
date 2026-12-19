@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\KursusActivationMail;
 use App\Models\KursusKegiatan;
 use App\Models\KursusMateri;
 use App\Models\KursusPeserta;
@@ -13,12 +14,15 @@ use App\Models\SertifikatTerbit;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\Wasit;
+use App\Services\AuditLogService;
 use App\Services\BunnyCDNService;
 use App\Services\Sertifikat\SertifikatPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class KursusAdminController extends Controller
 {
@@ -601,6 +605,146 @@ class KursusAdminController extends Controller
             : 'https://wa.me/?text=' . rawurlencode($message);
 
         return redirect()->away($waUrl);
+    }
+
+    /**
+     * Perbarui email peserta (termasuk mengganti email placeholder @pending.pbvsi.or.id)
+     */
+    public function updatePesertaEmail(Request $request, int $id, int $pesertaId)
+    {
+        KursusKegiatan::findOrFail($id);
+        $peserta = KursusPeserta::with('user')->where('kegiatan_id', $id)->findOrFail($pesertaId);
+        $user = $peserta->user;
+
+        $validated = $request->validate([
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (str_ends_with(strtolower(trim((string) $value)), '@pending.pbvsi.or.id')) {
+                        $fail('Gunakan alamat email asli, bukan domain placeholder @pending.pbvsi.or.id.');
+                    }
+                },
+                $user
+                    ? Rule::unique('core_users', 'email')->ignore($user->id)
+                    : Rule::unique('core_users', 'email'),
+            ],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email tersebut sudah digunakan oleh akun lain.',
+        ]);
+
+        $newEmail = strtolower(trim($validated['email']));
+        $oldEmail = $user?->email ?? $peserta->email_import;
+
+        if ($user) {
+            $user->email = $newEmail;
+            $user->save();
+        }
+
+        $peserta->email_import = $newEmail;
+        $peserta->save();
+
+        AuditLogService::log(
+            'kursus.peserta.update_email',
+            "Admin memperbarui email peserta {$user?->name} dari {$oldEmail} menjadi {$newEmail}.",
+            [
+                'user' => $request->user(),
+                'metadata' => [
+                    'kegiatan_id' => $id,
+                    'peserta_id' => $peserta->id,
+                    'old_email' => $oldEmail,
+                    'new_email' => $newEmail,
+                ],
+            ]
+        );
+
+        return back()->with('success', "Email {$user?->name} berhasil diperbarui menjadi {$newEmail}.");
+    }
+
+    /**
+     * Kirim link aktivasi ke email satu peserta
+     */
+    public function sendEmailLink(int $id, int $pesertaId)
+    {
+        $kegiatan = KursusKegiatan::findOrFail($id);
+        $peserta = KursusPeserta::with('user')->where('kegiatan_id', $id)->findOrFail($pesertaId);
+
+        if (!$peserta->has_real_email) {
+            return back()->with('error', 'Email peserta masih kosong atau menggunakan placeholder @pending.pbvsi.or.id. Silakan edit email terlebih dahulu.');
+        }
+
+        try {
+            $this->dispatchActivationEmail($kegiatan, $peserta);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gagal mengirim email ke ' . $peserta->resolved_email . ': ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Email link aktivasi berhasil dikirim ke ' . $peserta->resolved_email . '.');
+    }
+
+    /**
+     * Kirim link aktivasi secara massal (peserta terpilih, atau semua yang ber-email asli jika tidak ada yang dicentang)
+     */
+    public function bulkSendEmail(Request $request, int $id)
+    {
+        $kegiatan = KursusKegiatan::findOrFail($id);
+        $selectedIds = array_filter((array) $request->input('peserta_ids', []));
+
+        $query = KursusPeserta::with('user')->where('kegiatan_id', $id);
+        if (!empty($selectedIds)) {
+            $query->whereIn('id', $selectedIds);
+        }
+
+        $pesertas = $query->get();
+        if ($pesertas->isEmpty()) {
+            return back()->with('error', 'Tidak ada peserta yang ditemukan untuk dikirimi email.');
+        }
+
+        $sentCount = 0;
+        $skippedPlaceholder = 0;
+        $failed = [];
+
+        foreach ($pesertas as $peserta) {
+            if (!$peserta->has_real_email) {
+                $skippedPlaceholder++;
+                continue;
+            }
+
+            try {
+                $this->dispatchActivationEmail($kegiatan, $peserta);
+                $sentCount++;
+            } catch (\Throwable $e) {
+                $failed[] = ($peserta->user?->name ?: 'Peserta #' . $peserta->id) . ' (' . $e->getMessage() . ')';
+            }
+        }
+
+        $summary = "Kirim email massal selesai: {$sentCount} terkirim, {$skippedPlaceholder} dilewati (email belum diisi / masih placeholder).";
+        if (!empty($failed)) {
+            $summary .= ' Gagal: ' . count($failed) . ' peserta.';
+            return back()->with($sentCount > 0 ? 'warning' : 'error', $summary);
+        }
+
+        if ($sentCount === 0) {
+            return back()->with('warning', $summary);
+        }
+
+        return back()->with('success', $summary);
+    }
+
+    protected function dispatchActivationEmail(KursusKegiatan $kegiatan, KursusPeserta $peserta): void
+    {
+        if (!$peserta->activation_token) {
+            $peserta->activation_token = Str::random(40);
+        }
+
+        $activationUrl = route('sertifikasi.aktivasi', ['token' => $peserta->activation_token]);
+        Mail::to($peserta->resolved_email)->send(new KursusActivationMail($kegiatan, $peserta, $activationUrl));
+
+        $peserta->email_sent_at = now();
+        $peserta->save();
     }
 
     public function previewPesertaPdf(int $id, int $pesertaId, SertifikatPdfService $pdfService)

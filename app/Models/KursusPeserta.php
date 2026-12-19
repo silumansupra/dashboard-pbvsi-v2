@@ -13,6 +13,7 @@ class KursusPeserta extends Model
         'user_id',
         'activation_token',
         'wa_sent_at',
+        'email_sent_at',
         'claimed_at',
         'asal_daerah',
         'nik_import',
@@ -34,6 +35,7 @@ class KursusPeserta extends Model
 
     protected $casts = [
         'wa_sent_at' => 'datetime',
+        'email_sent_at' => 'datetime',
         'claimed_at' => 'datetime',
         'nilai_pretest' => 'decimal:2',
         'nilai_posttest' => 'decimal:2',
@@ -71,6 +73,22 @@ class KursusPeserta extends Model
             $digits = '62' . $digits;
         }
         return $digits ?: null;
+    }
+
+    public function getResolvedEmailAttribute(): ?string
+    {
+        $email = trim((string) ($this->user?->email ?: $this->email_import));
+        return $email !== '' ? $email : null;
+    }
+
+    public function getHasRealEmailAttribute(): bool
+    {
+        $email = $this->resolved_email;
+        if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        return !str_ends_with(strtolower($email), '@pending.pbvsi.or.id');
     }
 
     public function getIsKycVerifiedAttribute(): bool
