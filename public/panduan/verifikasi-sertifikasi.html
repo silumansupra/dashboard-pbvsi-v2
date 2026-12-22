@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Verifikasi Akun &amp; Unduh Sertifikat Wasit/Pelatih &bull; PP. PBVSI</title>
+    <meta name="description" content="Panduan resmi peserta pelatihan wasit dan pelatih bolavoli PP. PBVSI: aktivasi akun, pengisian data, unggah berkas KTP, verifikasi admin PBVSI Pusat, hingga unduh sertifikat PDF 2 halaman.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pbvsi-navy: #0f172a;
+            --pbvsi-blue: #1d4ed8;
+            --pbvsi-blue-dark: #1e3a8a;
+            --pbvsi-blue-light: #eff6ff;
+            --pbvsi-blue-border: #bfdbfe;
+            --pbvsi-red: #dc2626;
+            --pbvsi-red-light: #fef2f2;
+            --pbvsi-green: #15803d;
+            --pbvsi-green-light: #f0fdf4;
+            --pbvsi-green-border: #bbf7d0;
+            --pbvsi-amber: #b45309;
+            --pbvsi-amber-light: #fffbeb;
+            --pbvsi-amber-border: #fde68a;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--slate-100);
+            color: var(--slate-800);
+            line-height: 1.65;
+            font-size: 15px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* HERO HEADER */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 40px 0 44px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -90px;
+            top: -90px;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .brand-logo {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-meta .org {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #bfdbfe;
+            font-weight: 700;
+        }
+
+        .brand-meta .doc-type {
+            font-size: 13px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p.subtitle {
+            font-size: 15px;
+            color: #dbeafe;
+            max-width: 720px;
+            margin-bottom: 22px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .btn-white {
+            background: #ffffff;
+            color: var(--pbvsi-blue-dark);
+        }
+
+        .btn-white:hover {
+            background: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-white {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-outline-white:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* QUICK NAV */
+        .quick-nav {
+            background: #ffffff;
+            border-bottom: 1px solid var(--slate-200);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .quick-nav-inner {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+
+        .quick-nav-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-nav a {
+            white-space: nowrap;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--slate-600);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            transition: all 0.15s ease;
+        }
+
+        .quick-nav a:hover {
+            color: var(--pbvsi-blue);
+            border-color: var(--pbvsi-blue-border);
+            background: var(--pbvsi-blue-light);
+        }
+
+        /* MAIN CONTENT */
+        main {
+            padding: 28px 0 48px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 24px 26px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--pbvsi-navy);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-desc {
+            font-size: 14px;
+            color: var(--slate-500);
+            margin-bottom: 18px;
+        }
+
+        /* FLOW OVERVIEW STRIP */
+        .flow-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .flow-item {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-top: 3px solid var(--pbvsi-blue);
+            border-radius: 10px;
+            padding: 12px 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--pbvsi-blue);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .flow-item .flow-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--pbvsi-navy);
+            line-height: 1.3;
+        }
+
+        .flow-item .flow-sub {
+            font-size: 11px;
+            color: var(--slate-500);
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+
+        /* CHECKLIST GRID */
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .check-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+        }
+
+        .check-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--pbvsi-blue-light);
+            color: var(--pbvsi-blue);
+            font-weight: 800;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .check-box strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--pbvsi-navy);
+            margin-bottom: 2px;
+        }
+
+        .check-box span {
+            font-size: 12.5px;
+            color: var(--slate-600);
+            display: block;
+            line-height: 1.45;
+        }
+
+        /* STEP CARD */
+        .step-card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 22px 26px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .step-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-header h3 {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: var(--pbvsi-navy);
+            line-height: 1.3;
+            margin-bottom: 3px;
+        }
+
+        .step-meta {
+            font-size: 12.5px;
+            color: var(--slate-500);
+        }
+
+        .url-pill {
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11.5px;
+            background: var(--slate-100);
+            color: var(--pbvsi-blue-dark);
+            padding: 1px 7px;
+            border-radius: 5px;
+            border: 1px solid var(--slate-200);
+        }
+
+        .step-list {
+            padding-left: 20px;
+            margin-bottom: 14px;
+        }
+
+        .step-list li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--slate-700);
+        }
+
+        .step-list li strong {
+            color: var(--pbvsi-navy);
+        }
+
+        /* CALLOUTS */
+        .callout {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 12px;
+            border-left: 4px solid;
+        }
+
+        .callout > strong:first-child {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 13px;
+        }
+
+        .callout-info {
+            background: var(--pbvsi-blue-light);
+            border-color: var(--pbvsi-blue);
+            color: #1e3a8a;
+        }
+
+        .callout-warning {
+            background: var(--pbvsi-amber-light);
+            border-color: #d97706;
+            color: #92400e;
+        }
+
+        .callout-success {
+            background: var(--pbvsi-green-light);
+            border-color: #16a34a;
+            color: #14532d;
+        }
+
+        .callout-danger {
+            background: var(--pbvsi-red-light);
+            border-color: var(--pbvsi-red);
+            color: #991b1b;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead th {
+            background: var(--slate-50);
+            color: var(--pbvsi-navy);
+            font-weight: 700;
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--slate-200);
+            font-size: 12.5px;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: top;
+            color: var(--slate-700);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* STATUS BADGES */
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .badge-unverified { background: #e2e8f0; color: #334155; }
+        .badge-pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .badge-verified { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .badge-rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        /* DO / DONT */
+        .dos-donts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .dd-box {
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 13px;
+        }
+
+        .dd-do {
+            background: var(--pbvsi-green-light);
+            border: 1px solid var(--pbvsi-green-border);
+        }
+
+        .dd-dont {
+            background: var(--pbvsi-red-light);
+            border: 1px solid #fecaca;
+        }
+
+        .dd-box h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .dd-do h4 { color: var(--pbvsi-green); }
+        .dd-dont h4 { color: var(--pbvsi-red); }
+
+        .dd-box ul {
+            padding-left: 18px;
+            color: var(--slate-700);
+        }
+
+        .dd-box li {
+            margin-bottom: 5px;
+        }
+
+        /* GATE BOXES */
+        .gate-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .gate-item {
+            background: var(--pbvsi-green-light);
+            border: 1px solid var(--pbvsi-green-border);
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+
+        .gate-num {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--pbvsi-green);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .gate-item strong {
+            display: block;
+            font-size: 13.5px;
+            color: #14532d;
+            margin-bottom: 3px;
+        }
+
+        .gate-item span {
+            font-size: 12px;
+            color: #166534;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid var(--slate-200);
+            padding: 13px 0;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .faq-q {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--pbvsi-navy);
+            margin-bottom: 4px;
+        }
+
+        .faq-a {
+            font-size: 13.5px;
+            color: var(--slate-600);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--pbvsi-navy);
+            color: #94a3b8;
+            padding: 24px 0;
+            text-align: center;
+            font-size: 12.5px;
+        }
+
+        footer strong {
+            color: #f8fafc;
+        }
+
+        footer .footer-links {
+            margin-bottom: 8px;
+        }
+
+        footer a {
+            color: #93c5fd;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero { padding: 30px 0 34px; }
+            .hero h1 { font-size: 22px; }
+            .flow-strip { grid-template-columns: repeat(2, 1fr); }
+            .checklist-grid { grid-template-columns: 1fr; }
+            .dos-donts { grid-template-columns: 1fr; }
+            .gate-grid { grid-template-columns: 1fr; }
+            .card, .step-card { padding: 18px 16px; }
+        }
+
+        /* PRINT / PDF STYLES */
+        @media print {
+            @page {
+                size: A4;
+                margin: 14mm 12mm 14mm 12mm;
+            }
+
+            body {
+                background: #ffffff;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .hero {
+                background: #1e3a8a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 20px 22px;
+                border-radius: 10px;
+                margin-bottom: 14px;
+            }
+
+            .hero h1 { font-size: 19px; margin-bottom: 6px; }
+            .hero p.subtitle { font-size: 11.5px; margin-bottom: 0; }
+            .brand-logo { width: 44px; height: 44px; }
+            .brand-row { margin-bottom: 12px; }
+
+            .hero-actions,
+            .quick-nav {
+                display: none !important;
+            }
+
+            main { padding: 0; }
+
+            .card, .step-card {
+                box-shadow: none;
+                border: 1px solid #cbd5e1;
+                padding: 14px 16px;
+                margin-bottom: 12px;
+                border-radius: 8px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .section-title { font-size: 14px; }
+            .section-desc { font-size: 11px; margin-bottom: 10px; }
+            .step-header { padding-bottom: 8px; margin-bottom: 10px; }
+            .step-badge {
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .step-header h3 { font-size: 13.5px; }
+            .step-list li { font-size: 11px; margin-bottom: 4px; }
+            .callout { font-size: 10.5px; padding: 8px 11px; margin-top: 8px; }
+            .check-box strong { font-size: 11px; }
+            .check-box span { font-size: 10.5px; }
+            .flow-strip { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+            .checklist-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .gate-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+            .dos-donts { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .flow-item { padding: 8px 6px; }
+            .flow-item .flow-label { font-size: 10px; }
+            .flow-item .flow-sub { font-size: 9px; }
+            .flow-num {
+                width: 20px; height: 20px; font-size: 10px;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            table { font-size: 10.5px; }
+            thead th, tbody td { padding: 6px 8px; }
+            .badge, .gate-item, .dd-box, .callout {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .faq-item { padding: 8px 0; }
+            .faq-q { font-size: 11px; margin-bottom: 2px; }
+            .faq-a { font-size: 10px; line-height: 1.4; }
+
+            footer {
+                background: #f1f5f9 !important;
+                color: #475569;
+                border-top: 1px solid #cbd5e1;
+                padding: 8px 0;
+                margin-top: 8px;
+                font-size: 9.5px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            footer strong { color: #0f172a; }
+            footer a { color: #1d4ed8; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO HEADER -->
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="brand-row">
+                <img src="../assets/images/logo_pbvsi.png" alt="Logo PP. PBVSI" class="brand-logo">
+                <div class="brand-meta">
+                    <div class="org">Pengurus Pusat Persatuan Bolavoli Seluruh Indonesia</div>
+                    <div class="doc-type">Panduan Resmi Pengguna &bull; Portal Sertifikasi Wasit &amp; Pelatih</div>
+                </div>
+            </div>
+            <h1>Panduan Verifikasi Akun &amp; Unduh Sertifikat Wasit / Pelatih</h1>
+            <p class="subtitle">
+                Langkah lengkap bagi peserta pelatihan wasit dan pelatih bolavoli mulai dari aktivasi akun, pengisian data diri, unggah berkas KTP, proses verifikasi oleh Admin PBVSI Pusat, hingga mengunduh sertifikat resmi PDF 2 halaman.
+            </p>
+            <div class="hero-actions">
+                <a href="Panduan-Verifikasi-dan-Sertifikasi-PBVSI.pdf" download class="btn btn-white">
+                    &#11015; Unduh Panduan (PDF)
+                </a>
+                <button type="button" onclick="window.print()" class="btn btn-outline-white">
+                    &#128424; Cetak Halaman
+                </button>
+                <a href="/login" class="btn btn-outline-white">
+                    Masuk ke Portal PBVSI &rarr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- QUICK NAVIGATION -->
+    <nav class="quick-nav" aria-label="Navigasi panduan">
+        <div class="container quick-nav-inner">
+            <a href="#ringkasan">Alur Singkat</a>
+            <a href="#persiapan">Persiapan Berkas</a>
+            <a href="#tahap-1">1. Aktivasi Akun</a>
+            <a href="#tahap-2">2. Isi Data &amp; Upload</a>
+            <a href="#tahap-3">3. Verifikasi Admin</a>
+            <a href="#tahap-4">4. Unduh Sertifikat</a>
+            <a href="#status">Arti Status</a>
+            <a href="#tips">Tips Foto</a>
+            <a href="#faq">FAQ</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <!-- ALUR SINGKAT -->
+        <section id="ringkasan" class="card">
+            <h2 class="section-title">Ringkasan Alur Verifikasi s.d. Unduh Sertifikat</h2>
+            <p class="section-desc">Ikuti 5 tahapan berurutan berikut agar akun Anda terverifikasi dan sertifikat resmi dapat diunduh.</p>
+            <div class="flow-strip">
+                <div class="flow-item">
+                    <div class="flow-num">1</div>
+                    <div class="flow-label">Terima Tautan</div>
+                    <div class="flow-sub">Via WhatsApp / Email dari Admin</div>
+                </div>
+                <div class="flow-item">
+                    <div class="flow-num">2</div>
+                    <div class="flow-label">Aktivasi Akun</div>
+                    <div class="flow-sub">Atur email, no. WA &amp; password</div>
+                </div>
+                <div class="flow-item">
+                    <div class="flow-num">3</div>
+                    <div class="flow-label">Isi Data &amp; Upload</div>
+                    <div class="flow-sub">NIK, pas foto, KTP &amp; selfie KTP</div>
+                </div>
+                <div class="flow-item">
+                    <div class="flow-num">4</div>
+                    <div class="flow-label">Verifikasi Pusat</div>
+                    <div class="flow-sub">Peninjauan KYC oleh Admin PBVSI</div>
+                </div>
+                <div class="flow-item">
+                    <div class="flow-num">5</div>
+                    <div class="flow-label">Unduh Sertifikat</div>
+                    <div class="flow-sub">PDF 2 halaman + QR validasi</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERSIAPAN BERKAS -->
+        <section id="persiapan" class="card">
+            <h2 class="section-title">Persiapan Sebelum Memulai</h2>
+            <p class="section-desc">Siapkan data dan dokumen berikut di HP atau komputer Anda agar proses pengisian berlangsung cepat dan lancar.</p>
+            <div class="checklist-grid">
+                <div class="check-box">
+                    <span class="check-icon">&#10003;</span>
+                    <div>
+                        <strong>Email Pribadi &amp; No. WhatsApp Aktif</strong>
+                        <span>Email pribadi wajib unik (belum dipakai akun lain). Digunakan untuk login, notifikasi, dan lupa password.</span>
+                    </div>
+                </div>
+                <div class="check-box">
+                    <span class="check-icon">&#10003;</span>
+                    <div>
+                        <strong>Foto Profil Resmi (Pas Foto)</strong>
+                        <span>Format <b>JPG, PNG, atau WebP</b> (maks. <b>10 MB</b>). Wajah tegak, jelas, dan rapi (disarankan setara pas foto 3&times;4).</span>
+                    </div>
+                </div>
+                <div class="check-box">
+                    <span class="check-icon">&#10003;</span>
+                    <div>
+                        <strong>Foto KTP Asli (16 Digit NIK)</strong>
+                        <span>Format <b>JPG, PNG, atau WebP</b> (maks. <b>10 MB</b>). Seluruh fisik kartu KTP dan teks NIK harus terbaca jelas.</span>
+                    </div>
+                </div>
+                <div class="check-box">
+                    <span class="check-icon">&#10003;</span>
+                    <div>
+                        <strong>Foto Selfie Bersama KTP</strong>
+                        <span>Format <b>JPG, PNG, atau WebP</b> (maks. <b>10 MB</b>). Wajah Anda dan fisik KTP terlihat jelas dalam satu frame.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHAP 1 -->
+        <article id="tahap-1" class="step-card">
+            <div class="step-header">
+                <div class="step-badge">1</div>
+                <div>
+                    <h3>Aktivasi Akun Peserta Pelatihan</h3>
+                    <div class="step-meta">Akses melalui tautan unik <span class="url-pill">/aktivasi-sertifikasi/{token}</span> yang dikirim via WhatsApp atau Email</div>
+                </div>
+            </div>
+            <ol class="step-list">
+                <li><strong>Buka tautan aktivasi</strong> resmi dari Admin PP. PBVSI yang dikirimkan ke nomor WhatsApp atau email Anda.</li>
+                <li>Periksa kotak informasi peserta (<strong>Nama Peserta</strong>, <strong>Bidang / Level</strong> Wasit atau Pelatih, dan <strong>Asal Daerah</strong>). Pastikan data sudah sesuai dengan diri Anda.</li>
+                <li>Isi <strong>Email Pribadi Aktif</strong> (ganti email sementara jika sebelumnya tampil alamat berakhiran <code>@pending.pbvsi.or.id</code>).</li>
+                <li>Isi atau periksa <strong>Nomor WhatsApp Aktif</strong> (contoh: <code>081234567890</code> atau <code>+6281234567890</code>).</li>
+                <li>Buat <strong>Password Baru</strong> (minimal 6 karakter), lalu ketik ulang pada kolom <strong>Ulangi Password Baru</strong>.</li>
+                <li>Klik tombol <strong>&ldquo;Aktifkan Akun &amp; Lengkapi Data&rdquo;</strong>. Anda akan otomatis masuk (login) ke sistem dan diarahkan ke halaman pengisian data profil.</li>
+            </ol>
+            <div class="callout callout-info">
+                <strong>Sudah memiliki akun aktif sebelumnya?</strong>
+                Anda tidak perlu mengaktifkan ulang melalui tautan baru. Silakan langsung masuk di halaman <span class="url-pill">/login</span> menggunakan Username atau Email beserta password Anda.
+            </div>
+        </article>
+
+        <!-- TAHAP 2 -->
+        <article id="tahap-2" class="step-card">
+            <div class="step-header">
+                <div class="step-badge">2</div>
+                <div>
+                    <h3>Isi Data Diri &amp; Unggah Berkas Verifikasi (KYC)</h3>
+                    <div class="step-meta">Halaman <span class="url-pill">/lengkapi-profil</span> &bull; Wajib diselesaikan sebelum mengakses Portal Sertifikasi</div>
+                </div>
+            </div>
+            <ol class="step-list">
+                <li><strong>Bagian 1 &mdash; Foto Profil Resmi:</strong> Klik tombol <em>&ldquo;Pilih Foto Profil&rdquo;</em> lalu unggah pas foto terbaru (JPG/PNG/WebP, maks. 10 MB).</li>
+                <li><strong>Bagian 2 &mdash; Identitas Diri (Sesuai KTP):</strong>
+                    Isi <strong>Nama Lengkap Sesuai KTP</strong> (huruf kapital), <strong>NIK</strong> (wajib tepat <strong>16 digit angka</strong> tanpa spasi), <strong>Alamat Email Aktif</strong>, dan <strong>Nomor WhatsApp Aktif</strong>.
+                </li>
+                <li><strong>Bagian 3 &mdash; Berkas Verifikasi KTP &amp; Wajah:</strong>
+                    Klik kotak <strong>&ldquo;Foto KTP Asli&rdquo;</strong> untuk mengunggah foto KTP, lalu klik kotak <strong>&ldquo;Foto Selfie Bersama KTP&rdquo;</strong> untuk mengunggah swafoto sambil memegang KTP. Pastikan pratinjau gambar muncul dengan jelas.
+                </li>
+                <li><strong>Bagian 4 &mdash; Pernyataan &amp; Persetujuan Resmi:</strong>
+                    Baca dan centang kotak persetujuan <em>Peraturan &amp; Ketentuan Platform PBVSI</em>, <em>Syarat &amp; Ketentuan</em>, serta <em>Kebijakan Privasi</em>.
+                </li>
+                <li>Klik tombol <strong>&ldquo;Simpan &amp; Buka Akses Dashboard&rdquo;</strong>. Tunggu indikator proses unggah dan kompresi selesai hingga muncul pesan berhasil. Setelah itu, status verifikasi Anda otomatis menjadi <span class="badge badge-pending">PENDING</span>.</li>
+            </ol>
+            <div class="callout callout-warning">
+                <strong>Penting Saat Mengunggah:</strong>
+                Jangan menutup tab atau menekan tombol <em>Back</em> pada browser selama muncul pesan <em>&ldquo;Sedang memproses &amp; mengompres berkas ke CDN...&rdquo;</em>. Pastikan koneksi internet stabil.
+            </div>
+            <div class="callout callout-info">
+                <strong>Perlindungan Data Pribadi:</strong>
+                Sesuai <strong>UU PDP No. 27/2022</strong>, berkas KTP dan foto identitas Anda dilindungi kerahasiaannya dan hanya digunakan untuk verifikasi keabsahan lisensi wasit/pelatih serta database resmi bolavoli PP. PBVSI. Persetujuan Anda tercatat otomatis bersama waktu dan alamat IP.
+            </div>
+        </article>
+
+        <!-- TAHAP 3 -->
+        <article id="tahap-3" class="step-card">
+            <div class="step-header">
+                <div class="step-badge">3</div>
+                <div>
+                    <h3>Proses Verifikasi oleh Admin PBVSI Pusat</h3>
+                    <div class="step-meta">Peninjauan identitas (KYC) dan keabsahan berkas oleh Tim Verifikator PP. PBVSI</div>
+                </div>
+            </div>
+            <ol class="step-list">
+                <li>Berkas yang berstatus <span class="badge badge-pending">PENDING</span> masuk ke antrean verifikasi Admin PBVSI Pusat.</li>
+                <li>Admin memeriksa kecocokan antara <strong>Nama Lengkap</strong>, <strong>16 digit NIK</strong>, <strong>Foto Profil</strong>, <strong>Foto KTP Asli</strong>, dan <strong>Foto Selfie Bersama KTP</strong>.</li>
+                <li>Jika seluruh data dan berkas dinyatakan sesuai &amp; jelas, Admin akan menyetujui akun Anda dan status berubah menjadi <span class="badge badge-verified">VERIFIED</span>.</li>
+                <li>Jika terdapat ketidaksesuaian atau foto tidak terbaca, Admin akan menolak berkas dengan status <span class="badge badge-rejected">REJECTED</span> disertai <strong>catatan alasan penolakan</strong> yang tampil di halaman Portal Sertifikasi Anda.</li>
+            </ol>
+            <div class="callout callout-danger">
+                <strong>Jika Berkas Ditolak (REJECTED):</strong>
+                Buka menu <strong>Portal Sertifikasi Saya</strong> (<span class="url-pill">/sertifikasi-saya</span>), baca catatan penolakan dari Admin, lalu klik tombol <strong>&ldquo;Lengkapi / Perbarui Data &amp; KTP&rdquo;</strong> untuk memperbaiki data atau mengunggah ulang foto yang diminta. Simpan perubahan dan hubungi Admin PP. PBVSI jika status belum kembali diperiksa.
+            </div>
+        </article>
+
+        <!-- TAHAP 4 -->
+        <article id="tahap-4" class="step-card">
+            <div class="step-header">
+                <div class="step-badge">4</div>
+                <div>
+                    <h3>Unduh Sertifikat Wasit / Pelatih &amp; Validasi QR</h3>
+                    <div class="step-meta">Halaman <span class="url-pill">/sertifikasi-saya</span> &bull; Unduhan resmi berformat PDF 2 Halaman</div>
+                </div>
+            </div>
+            <p style="font-size: 14px; color: var(--slate-700); margin-bottom: 8px;">
+                Setelah masuk ke <strong>Portal Sertifikasi Saya</strong>, tombol <strong>&ldquo;Download PDF (2 Hal)&rdquo;</strong> pada tabel <em>Riwayat Kegiatan Kursus &amp; Sertifikat</em> akan aktif apabila <strong>ketiga syarat berikut terpenuhi sekaligus</strong>:
+            </p>
+            <div class="gate-grid">
+                <div class="gate-item">
+                    <span class="gate-num">Syarat 1</span>
+                    <strong>KYC VERIFIED</strong>
+                    <span>Identitas &amp; KTP telah disetujui Admin PBVSI Pusat</span>
+                </div>
+                <div class="gate-item">
+                    <span class="gate-num">Syarat 2</span>
+                    <strong>Status LULUS</strong>
+                    <span>Kelulusan kursus telah ditetapkan oleh Admin</span>
+                </div>
+                <div class="gate-item">
+                    <span class="gate-num">Syarat 3</span>
+                    <strong>Sertifikat Terbit</strong>
+                    <span>Nomor sertifikat resmi sudah aktif diterbitkan</span>
+                </div>
+            </div>
+            <ol class="step-list" style="margin-top: 12px;">
+                <li>Login di <span class="url-pill">/login</span>. Akun Wasit dan Pelatih akan langsung diarahkan ke <strong>Portal Sertifikasi Saya</strong> (<span class="url-pill">/sertifikasi-saya</span>).</li>
+                <li>Periksa kartu <strong>Status Lisensi Aktif</strong> (Wasit/Pelatih) serta lencana status KYC di bagian atas.</li>
+                <li>Pada tabel <strong>Riwayat Kegiatan Kursus &amp; Sertifikat</strong>, cari nama kegiatan pelatihan Anda dan klik <strong>&ldquo;Download PDF (2 Hal)&rdquo;</strong>.</li>
+                <li>Simpan file PDF sertifikat tersebut sebagai dokumen resmi lisensi Anda.</li>
+            </ol>
+            <div class="callout callout-success">
+                <strong>Cek Keaslian Sertifikat (Publik):</strong>
+                Setiap sertifikat dilengkapi kode QR resmi. Anda maupun instansi terkait dapat memverifikasi keaslian sertifikat secara publik kapan saja di <span class="url-pill">/validasi</span> dengan memindai QR Code atau memasukkan Nomor Sertifikat. Direktori publik sertifikat juga dapat diakses di <span class="url-pill">/sertifikat</span>.
+            </div>
+        </article>
+
+        <!-- TABEL ARTI STATUS -->
+        <section id="status" class="card">
+            <h2 class="section-title">Arti Status Verifikasi &amp; Keterangan Tombol Unduh</h2>
+            <p class="section-desc">Gunakan tabel ini untuk memahami status akun atau keterangan yang tampil pada Portal Sertifikasi Anda.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 190px;">Status / Keterangan</th>
+                            <th>Arti</th>
+                            <th>Tindakan yang Perlu Dilakukan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-unverified">UNVERIFIED</span></td>
+                            <td>Data diri, foto profil, KTP, atau persetujuan belum dilengkapi.</td>
+                            <td>Klik <em>Lengkapi / Perbarui Data &amp; KTP</em> dan kirim seluruh berkas wajib.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-pending">PENDING</span></td>
+                            <td>Berkas sudah diterima sistem dan sedang menunggu pemeriksaan Admin PBVSI Pusat.</td>
+                            <td>Tunggu proses verifikasi. Periksa portal secara berkala.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-verified">VERIFIED</span></td>
+                            <td>Identitas dan berkas KTP telah disetujui oleh Admin PBVSI Pusat.</td>
+                            <td>Tidak perlu unggah ulang. Anda dapat mengunduh sertifikat jika sudah LULUS &amp; terbit.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-rejected">REJECTED</span></td>
+                            <td>Berkas ditolak karena tidak sesuai atau tidak terbaca jelas.</td>
+                            <td>Baca alasan penolakan, perbaiki data/unggah ulang berkas di <span class="url-pill">/lengkapi-profil</span>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Menunggu Status LULUS</strong></td>
+                            <td>Status kelulusan pada kegiatan pelatihan belum ditetapkan sebagai <code>LULUS</code>.</td>
+                            <td>Hubungi panitia kursus / Admin PBVSI apabila pelatihan sudah selesai.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Menunggu Penerbitan Admin</strong></td>
+                            <td>KYC sudah VERIFIED dan status LULUS, namun sertifikat belum di-generate Admin.</td>
+                            <td>Tunggu Admin PP. PBVSI menerbitkan nomor dan file sertifikat resmi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TIPS FOTO -->
+        <section id="tips" class="card">
+            <h2 class="section-title">Tips Foto KTP &amp; Selfie Agar Cepat Disetujui</h2>
+            <p class="section-desc">Sebagian besar penolakan verifikasi disebabkan foto yang buram atau terpotong. Perhatikan panduan berikut:</p>
+            <div class="dos-donts">
+                <div class="dd-box dd-do">
+                    <h4>&#10004; Lakukan (Disarankan)</h4>
+                    <ul>
+                        <li>Ambil foto di tempat dengan <strong>pencahayaan terang dan merata</strong>.</li>
+                        <li>Pastikan seluruh 4 sudut kartu KTP masuk ke dalam foto dan tidak terpotong.</li>
+                        <li>Pastikan teks <strong>NIK 16 digit, Nama, dan foto wajah</strong> pada KTP terbaca tajam.</li>
+                        <li>Saat selfie bersama KTP, pegang KTP di dekat dagu/dada sehingga wajah dan kartu sama-sama fokus.</li>
+                        <li>Gunakan pas foto profil yang sopan, rapi, dan menghadap lurus ke kamera.</li>
+                    </ul>
+                </div>
+                <div class="dd-box dd-dont">
+                    <h4>&#10008; Hindari (Berpotensi Ditolak)</h4>
+                    <ul>
+                        <li>Foto buram, goyang, terlalu gelap, atau terkena pantulan lampu flash.</li>
+                        <li>Menutup sebagian tulisan NIK, nama, atau wajah dengan jari.</li>
+                        <li>Mengunggah hasil edit/filter berlebihan, screenshot buram, atau foto KTP orang lain.</li>
+                        <li>Mengunggah file selain format JPG, PNG, atau WebP (misalnya PDF/HEIC langsung).</li>
+                        <li>Mengetik NIK kurang/lebih dari 16 digit angka.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="card">
+            <h2 class="section-title">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+            <div class="faq-item">
+                <div class="faq-q">1. Bagaimana jika saya lupa password akun PBVSI?</div>
+                <div class="faq-a">Buka halaman <span class="url-pill">/lupa-password</span>, masukkan email pribadi yang terdaftar, lalu ikuti tautan reset password yang dikirimkan ke email Anda (periksa juga folder Spam/Promosi).</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">2. Mengapa muncul error &ldquo;Email tersebut sudah terdaftar pada akun lain&rdquo;?</div>
+                <div class="faq-a">Satu alamat email hanya dapat dipakai oleh satu akun. Gunakan alamat email pribadi lain yang aktif, atau hubungi Admin PP. PBVSI jika Anda merasa sudah pernah memiliki akun sebelumnya agar data tidak ganda.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">3. Ukuran atau format foto apa saja yang diperbolehkan?</div>
+                <div class="faq-a">Seluruh berkas (Foto Profil, KTP Asli, dan Selfie KTP) mendukung format gambar <strong>JPG, JPEG, PNG, atau WebP</strong> dengan ukuran maksimal <strong>10 MB</strong> per file. Sistem akan mengompres otomatis saat diunggah.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">4. Tautan aktivasi dari WhatsApp tidak bisa dibuka / muncul pesan tidak valid?</div>
+                <div class="faq-a">Pastikan tautan disalin secara utuh tanpa terpotong. Jika sudah pernah mengaktifkan akun, silakan langsung login melalui <span class="url-pill">/login</span>. Jika masih terkendala, minta tautan aktivasi terbaru kepada Admin PP. PBVSI.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">5. Status KYC saya sudah VERIFIED, tetapi sertifikat belum bisa diunduh. Kenapa?</div>
+                <div class="faq-a">Pastikan dua syarat lainnya juga sudah terpenuhi: status kelulusan kursus tercatat <strong>LULUS</strong> dan Admin PP. PBVSI telah menerbitkan sertifikat resmi (bukan bertuliskan <em>Belum diterbitkan</em> / <em>Menunggu Penerbitan Admin</em>).</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-q">6. Berapa halaman isi sertifikat resmi wasit/pelatih yang diunduh?</div>
+                <div class="faq-a">Sertifikat resmi diterbitkan dalam format <strong>PDF 2 Halaman</strong> yang memuat identitas sertifikat, daftar materi/jam pelatihan (bila tersedia), serta kode QR validasi keaslian dari PP. PBVSI.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="/login">Login Portal</a>
+                <a href="/sertifikat">Direktori Sertifikat</a>
+                <a href="/validasi">Validasi QR</a>
+                <a href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
+                <a href="/kebijakan-privasi">Kebijakan Privasi</a>
+            </div>
+            <p><strong>&copy; 2026 Pengurus Pusat Persatuan Bolavoli Seluruh Indonesia (PP. PBVSI)</strong></p>
+            <p style="margin-top: 3px;">Panduan Resmi Verifikasi Pengguna &amp; Sertifikasi Wasit/Pelatih &bull; Dokumen Publik</p>
+        </div>
+    </footer>
+
+</body>
+</html>
