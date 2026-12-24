@@ -300,6 +300,12 @@ class KursusAdminController extends Controller
             ->get()
             ->keyBy('user_id');
 
+        $defaultTemplateId = $kegiatan->template_id ?: ($sertifikatMap->first()?->template_id);
+        $latestTanggalTerbit = $sertifikatMap->max('tanggal_terbit');
+        $defaultTanggalTerbit = $latestTanggalTerbit
+            ? \Carbon\Carbon::parse($latestTanggalTerbit)->format('Y-m-d')
+            : date('Y-m-d');
+
         $stats = [
             'total' => KursusPeserta::where('kegiatan_id', $kegiatan->id)->count(),
             'claimed' => KursusPeserta::where('kegiatan_id', $kegiatan->id)->whereNotNull('claimed_at')->count(),
@@ -324,7 +330,9 @@ class KursusAdminController extends Controller
             'stats',
             'wasitLevels',
             'pelatihLevels',
-            'masterPersonel'
+            'masterPersonel',
+            'defaultTemplateId',
+            'defaultTanggalTerbit'
         ));
     }
 
@@ -837,6 +845,10 @@ class KursusAdminController extends Controller
                 ]);
             }
             $templateId = $template->id;
+        }
+
+        if ((int) $kegiatan->template_id !== (int) $templateId) {
+            $kegiatan->update(['template_id' => $templateId]);
         }
 
         $selectedIds = $request->input('peserta_ids', []);

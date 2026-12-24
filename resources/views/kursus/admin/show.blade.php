@@ -2,6 +2,16 @@
 
 @section('title', $kegiatan->nama_kegiatan)
 
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    #modalTerbitkanSertifikat .select2-container { width: 100% !important; }
+    .select2-container--bootstrap-5 .select2-dropdown { z-index: 1065; }
+</style>
+@endpush
+
 @section('content')
 <div class="breadcrumb-custom">
     <nav aria-label="breadcrumb">
@@ -613,15 +623,17 @@
                 <p class="small text-muted">Sertifikat akan diterbitkan untuk seluruh peserta berstatus <strong>LULUS</strong> dengan nomor otomatis mengikuti pola sertifikat PBVSI, serta memperbarui level pada master {{ $kegiatan->bidang_kursus === 'WASIT' ? 'Wasit' : 'Pelatih' }}.</p>
                 <div class="mb-3">
                     <label class="form-label small">Template Sertifikat</label>
-                    <select name="template_id" class="form-select">
+                    <select name="template_id" id="terbitTemplateSelect" class="form-select">
+                        <option value="">-- Pilih Template Sertifikat --</option>
                         @foreach($templates as $tpl)
-                            <option value="{{ $tpl->id }}" @selected($kegiatan->template_id == $tpl->id)>{{ $tpl->nama_template }}</option>
+                            <option value="{{ $tpl->id }}" @selected((int) ($defaultTemplateId ?? $kegiatan->template_id) === (int) $tpl->id)>{{ $tpl->nama_template }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small">Tanggal Terbit Sertifikat *</label>
-                    <input type="date" name="tanggal_terbit" class="form-control" value="{{ date('Y-m-d') }}" required>
+                    <input type="text" name="tanggal_terbit" id="terbitTanggalInput" class="form-control" value="{{ $defaultTanggalTerbit ?? date('Y-m-d') }}" placeholder="dd/mm/yyyy" autocomplete="off" required>
+                    <div class="form-text">Format tampilan: <code>dd/mm/yyyy</code></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -682,7 +694,38 @@
 </form>
 
 @push('scripts')
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalTerbit = document.getElementById('modalTerbitkanSertifikat');
+        if (modalTerbit && window.jQuery && jQuery.fn.select2) {
+            const $tplSelect = jQuery('#terbitTemplateSelect');
+            $tplSelect.select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: '-- Pilih Template Sertifikat --',
+                allowClear: true,
+                dropdownParent: jQuery(modalTerbit),
+            });
+            modalTerbit.addEventListener('shown.bs.modal', function () {
+                const defaultVal = @json($defaultTemplateId ?? $kegiatan->template_id);
+                if (defaultVal) {
+                    $tplSelect.val(String(defaultVal)).trigger('change');
+                }
+            });
+        }
+        if (window.flatpickr) {
+            flatpickr('#terbitTanggalInput', {
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                allowInput: true,
+                defaultDate: @json($defaultTanggalTerbit ?? date('Y-m-d')),
+            });
+        }
+    });
     document.querySelectorAll('.toggle-kelulusan-btn').forEach(btn => {
         btn.addEventListener('click', function () {
             const status = this.dataset.status;
