@@ -110,7 +110,7 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <img src="{{ $p->user?->avatar_url ?: asset('images/no-user.svg') }}" class="rounded border" style="width: 36px; height: 44px; object-fit: cover;">
+                                <img src="{{ $p->user?->avatar_path ? $p->user->avatar_url : asset('assets/images/no-user.svg') }}" onerror="this.onerror=null;this.src='{{ asset('assets/images/no-user.svg') }}';" class="rounded border" style="width: 36px; height: 44px; object-fit: cover;">
                                 <div>
                                     <div class="fw-semibold">{{ $p->user?->name ?: '-' }}</div>
                                     <div class="text-muted">{{ $p->user?->profile?->nik ?: ($p->nik_import ?: '-') }}</div>

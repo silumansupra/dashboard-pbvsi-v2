@@ -154,9 +154,7 @@
                                     <td><input type="checkbox" name="peserta_ids[]" value="{{ $p->id }}" class="peserta-check"></td>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            @if($p->user?->avatar_path)
-                                                <img src="{{ $p->user->avatar_url }}" class="rounded" style="width: 36px; height: 44px; object-fit: cover;">
-                                            @endif
+                                            <img src="{{ $p->user?->avatar_path ? $p->user->avatar_url : asset('assets/images/no-user.svg') }}" onerror="this.onerror=null;this.src='{{ asset('assets/images/no-user.svg') }}';" class="rounded border" style="width: 36px; height: 44px; object-fit: cover;">
                                             <div>
                                                 <div class="fw-semibold">{{ $p->user?->name ?: '-' }}</div>
                                                 <div class="text-muted">{{ $p->user?->username }}</div>
