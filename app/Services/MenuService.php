@@ -55,11 +55,17 @@ class MenuService
             $menuTree = [];
 
             foreach ($rootMenus as $root) {
+                $canAccessRoot = $user->canAccessMenu($root);
                 $filteredChildren = [];
 
                 if ($root->activeChildren->isNotEmpty()) {
                     foreach ($root->activeChildren as $child) {
-                        if ($user->canAccessMenu($child)) {
+                        // Submenu tanpa permission_key ("Mengikuti Induk") wajib mewarisi izin parent menu
+                        $canAccessChild = empty($child->permission_key)
+                            ? $canAccessRoot
+                            : $user->canAccessMenu($child);
+
+                        if ($canAccessChild) {
                             $filteredChildren[] = [
                                 'id' => $child->id,
                                 'parent_id' => $child->parent_id,
@@ -78,8 +84,6 @@ class MenuService
                 // Menu parent ditampilkan jika:
                 // 1. Memiliki anak yang lolos filter hak akses, ATAU
                 // 2. Tidak punya anak, tetapi root menu itu sendiri lolos filter hak akses
-                $canAccessRoot = $user->canAccessMenu($root);
-
                 if (count($filteredChildren) > 0 || ($root->activeChildren->isEmpty() && $canAccessRoot)) {
                     $menuTree[] = [
                         'id' => $root->id,

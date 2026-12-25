@@ -257,7 +257,7 @@ Route::redirect('/official', '/personel/official');
 // =========================================================================
 // MODUL SERTIFIKAT PBVSI (ADMIN, DIREKTORI PUBLIK, VALIDASI QR, & API WP)
 // =========================================================================
-Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth', 'permission:sertifikat.view'])->group(function () {
+Route::prefix('admin/sertifikat')->name('sertifikat.admin.')->middleware(['auth', 'permission:sertifikat.manage'])->group(function () {
     Route::get('/', [SertifikatAdminController::class, 'index'])->name('index');
     Route::get('/generate', [SertifikatAdminController::class, 'create'])->name('generate');
     Route::post('/generate', [SertifikatAdminController::class, 'storeGenerate'])->name('generate.store');
@@ -309,7 +309,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/sertifikasi-saya/download/{sertifikatId}', [SertifikasiPortalController::class, 'download'])->name('sertifikasi.portal.download');
 });
 
-Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'permission:sertifikat.view'])->group(function () {
+Route::prefix('admin/kursus')->name('kursus.admin.')->middleware(['auth', 'permission:kursus.manage'])->group(function () {
     Route::get('/', [KursusAdminController::class, 'index'])->name('index');
     Route::post('/', [KursusAdminController::class, 'store'])->name('store');
 

@@ -71,8 +71,8 @@ class UserAccountsSeeder extends Seeder
                 'nik' => '3171010101010003',
                 'jenis_kelamin' => 'L',
                 'alamat' => 'Komplek Gelora Bung Karno, Senayan, Jakarta Pusat',
-                'direct_permissions' => ['sertifikat.view'],
-                'description' => 'Wasit Resmi PBVSI (Default Dashboard & Profil, siap sertifikat)',
+                'direct_permissions' => [],
+                'description' => 'Wasit Resmi PBVSI (Portal Sertifikasi Saya & Profil)',
             ],
             [
                 'username' => 'pelatih',
@@ -83,8 +83,8 @@ class UserAccountsSeeder extends Seeder
                 'nik' => '3171010101010004',
                 'jenis_kelamin' => 'L',
                 'alamat' => 'Pusat Pelatihan PBVSI, Padepokan Bola Voli Jenderal Polisi Kunarto, Sentul',
-                'direct_permissions' => ['sertifikat.view'],
-                'description' => 'Pelatih Resmi PBVSI (Default Dashboard & Profil)',
+                'direct_permissions' => [],
+                'description' => 'Pelatih Resmi PBVSI (Portal Sertifikasi Saya & Profil)',
             ],
             [
                 'username' => 'pemain',

@@ -52,8 +52,18 @@ class DynamicMenuAndPermissionSeeder extends Seeder
             ],
             [
                 'name' => 'sertifikat.view',
-                'display_name' => 'Akses Sertifikat & Lisensi PBVSI',
-                'description' => 'Akses sertifikat lisensi kepelatihan, perwasitan, dan sertifikasi resmi PBVSI (dalam persiapan).',
+                'display_name' => 'Akses Sertifikat & Lisensi PBVSI (Legacy)',
+                'description' => 'Legacy permission; tidak lagi digunakan untuk akses admin sertifikat atau kursus.',
+            ],
+            [
+                'name' => 'sertifikat.manage',
+                'display_name' => 'Manajemen Sertifikat (Admin)',
+                'description' => 'Akses penuh halaman admin sertifikat, generate massal, template, dan editor layout.',
+            ],
+            [
+                'name' => 'kursus.manage',
+                'display_name' => 'Manajemen Kursus & Pelatihan (Admin)',
+                'description' => 'Akses penuh halaman admin kursus/pelatihan, peserta, kelulusan, dan penerbitan sertifikat kursus.',
             ],
             [
                 'name' => 'tim.manage',
@@ -83,17 +93,22 @@ class DynamicMenuAndPermissionSeeder extends Seeder
             ]);
         }
 
-        // Assign sertifikat.view to wasit and pelatih roles
-        $certPerm = Permission::where('name', 'sertifikat.view')->first();
-        if ($certPerm) {
-            foreach (['wasit', 'pelatih'] as $roleName) {
-                $targetRole = Role::where('name', $roleName)->first();
-                if ($targetRole) {
-                    DB::table('core_role_has_permissions')->updateOrInsert([
-                        'permission_id' => $certPerm->id,
-                        'role_id' => $targetRole->id,
-                    ]);
-                }
+        // Assign sertifikasi.portal (bukan permission admin) to wasit and pelatih roles
+        $portalPerm = Permission::firstOrCreate(
+            ['name' => 'sertifikasi.portal'],
+            [
+                'guard_name' => 'web',
+                'display_name' => 'Akses Portal Sertifikasi Wasit & Pelatih',
+                'description' => 'Akses portal Sertifikasi Saya untuk melihat dan mengunduh sertifikat pribadi.',
+            ]
+        );
+        foreach (['wasit', 'pelatih'] as $roleName) {
+            $targetRole = Role::where('name', $roleName)->first();
+            if ($targetRole) {
+                DB::table('core_role_has_permissions')->updateOrInsert([
+                    'permission_id' => $portalPerm->id,
+                    'role_id' => $targetRole->id,
+                ]);
             }
         }
 
@@ -318,7 +333,7 @@ class DynamicMenuAndPermissionSeeder extends Seeder
                         'route_name' => 'master.admin_tim',
                         'url' => null,
                         'icon' => 'fa-solid fa-id-badge text-warning',
-                        'permission_key' => 'master.data',
+                        'permission_key' => 'user.manage',
                         'order' => 5,
                         'is_active' => true,
                     ],

@@ -65,8 +65,21 @@ class KursusSertifikasiProductionSeeder extends Seeder
         // 2. Pastikan Permission & Menu Dinamis tersedia
         $permPortal = Permission::firstOrCreate(
             ['name' => 'sertifikasi.portal'],
-            ['display_name' => 'Akses Portal Sertifikasi Wasit & Pelatih']
+            ['guard_name' => 'web', 'display_name' => 'Akses Portal Sertifikasi Wasit & Pelatih']
         );
+        $permSertifikatManage = Permission::firstOrCreate(
+            ['name' => 'sertifikat.manage'],
+            ['guard_name' => 'web', 'display_name' => 'Manajemen Sertifikat (Admin)']
+        );
+        $permKursusManage = Permission::firstOrCreate(
+            ['name' => 'kursus.manage'],
+            ['guard_name' => 'web', 'display_name' => 'Manajemen Kursus & Pelatihan (Admin)']
+        );
+
+        $superadminRole = Role::where('name', 'superadmin')->first();
+        if ($superadminRole) {
+            $superadminRole->permissions()->syncWithoutDetaching([$permSertifikatManage->id, $permKursusManage->id]);
+        }
 
         foreach (['wasit', 'pelatih'] as $roleName) {
             $r = Role::where('name', $roleName)->first();
@@ -84,7 +97,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'route_name' => null,
                 'url' => '#!',
                 'icon' => 'fa-solid fa-graduation-cap',
-                'permission_key' => 'sertifikat.view',
+                'permission_key' => 'kursus.manage',
                 'order' => 44,
                 'is_active' => true,
                 'target' => '_self',
@@ -97,7 +110,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'title' => 'Data Kursus/Pelatihan',
                 'url' => '/admin/kursus',
                 'icon' => 'fa-solid fa-chalkboard',
-                'permission_key' => 'sertifikat.view',
+                'permission_key' => 'kursus.manage',
                 'order' => 1,
                 'is_active' => true,
                 'target' => '_self',
@@ -110,7 +123,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'title' => 'Data Peserta Kursus',
                 'url' => '/admin/kursus/peserta',
                 'icon' => 'fa-solid fa-users',
-                'permission_key' => 'sertifikat.view',
+                'permission_key' => 'kursus.manage',
                 'order' => 2,
                 'is_active' => true,
                 'target' => '_self',
@@ -123,7 +136,7 @@ class KursusSertifikasiProductionSeeder extends Seeder
                 'title' => 'Data Sertifikat',
                 'url' => '/admin/kursus/sertifikat',
                 'icon' => 'fa-solid fa-certificate',
-                'permission_key' => 'sertifikat.view',
+                'permission_key' => 'kursus.manage',
                 'order' => 3,
                 'is_active' => true,
                 'target' => '_self',
